@@ -1,0 +1,615 @@
+package jee.project.miniprojectjee.services;
+
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Vector;
+
+import jee.project.miniprojectjee.models.CaisseJournaliere;
+import jee.project.miniprojectjee.models.Centre;
+import jee.project.miniprojectjee.models.Client;
+import jee.project.miniprojectjee.models.CompteFidelite;
+import jee.project.miniprojectjee.models.Employe;
+import jee.project.miniprojectjee.models.LigneTravail;
+import jee.project.miniprojectjee.models.MetierException;
+import jee.project.miniprojectjee.models.ModePaiement;
+import jee.project.miniprojectjee.models.Outils;
+import jee.project.miniprojectjee.models.Paiement;
+import jee.project.miniprojectjee.models.Priorite;
+import jee.project.miniprojectjee.models.RapportCentre;
+import jee.project.miniprojectjee.models.Responsable;
+import jee.project.miniprojectjee.models.StatutTravail;
+import jee.project.miniprojectjee.models.SuperAdministrateur;
+import jee.project.miniprojectjee.models.Travail;
+import jee.project.miniprojectjee.models.TravailComposite;
+import jee.project.miniprojectjee.models.TravailSimple;
+import jee.project.miniprojectjee.models.Utilisateur;
+
+public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
+
+    private static final long serialVersionUID = 1L;
+
+    // Tarif par page pour un travail demandé directement par un client (en DT)
+    private static final double TARIF_PAR_DEFAUT = 0.100;
+
+    // "Base de données" en mémoire
+    private static Vector<Utilisateur> utilisateurs = new Vector<Utilisateur>();
+    private static Vector<Centre> centres = new Vector<Centre>();
+    private static Vector<Travail> travaux = new Vector<Travail>();
+    private static Vector<CaisseJournaliere> caisses = new Vector<CaisseJournaliere>();
+    private static long compteurId = 1;
+
+    public PhotocopieImpl() throws RemoteException {
+        super();
+        if (utilisateurs.isEmpty()) {
+            initialiserDonnees();
+        }
+    }
+
+    private static long nouvelId() {
+        return compteurId++;
+    }
+
+    // =====================================================================
+    //  Données de démonstration
+    // =====================================================================
+    private void initialiserDonnees() {
+        try {
+            utilisateurs.add(new SuperAdministrateur(nouvelId(), "Admin", "Super", "admin@photocopie.tn", "70000000",
+                    "admin123"));
+
+            creerCentre("MON", "Centre Monastir", "Monastir", "Avenue Habib Bourguiba", "73000001");
+            creerCentre("TUN", "Centre Tunis", "Tunis", "Rue de Marseille", "71000002");
+            long mon = centres.get(0).getId();
+            long tun = centres.get(1).getId();
+
+            creerResponsable(mon, "Ben Ali", "Sami", "resp.monastir@photocopie.tn", "20111111", "resp123");
+            creerResponsable(tun, "Trabelsi", "Leila", "resp.tunis@photocopie.tn", "20222222", "resp123");
+            creerEmploye(mon, "Jlassi", "Karim", "employe1@photocopie.tn", "50111111", "emp123");
+            creerEmploye(tun, "Hamdi", "Nour", "employe2@photocopie.tn", "50222222", "emp123");
+
+            Client ahmed = inscrireClient("Gharbi", "Ahmed", "client1@photocopie.tn", "98111111", "client123");
+            Client sarra = inscrireClient("Mejri", "Sarra", "client2@photocopie.tn", "98222222", "client123");
+            Employe karim = listerEmployes(mon).get(0);
+            Responsable sami = listerResponsables().get(0);
+
+            // Travail composite (lignes normale + urgente), validé, partiellement payé
+            Vector<LigneTravail> lignes = new Vector<LigneTravail>();
+            lignes.add(new LigneTravail("Impression A4 recto - 100 pages", 100, 0.100, Priorite.NORMALE));
+            lignes.add(new LigneTravail("Reliure du mémoire", 1, 5.000, Priorite.URGENTE));
+            Travail t1 = creerTravailComposite(karim.getId(), ahmed.getId(), "Mémoire de fin d'études", lignes);
+            validerTravail(t1.getId(), sami.getId());
+            enregistrerPaiement(t1.getId(), karim.getId(), 0, 5.000, "ESPECES");
+
+            // Travail simple entièrement payé -> terminé, score de fidélité mis à jour
+            Travail t2 = creerTravailSimple(karim.getId(), sarra.getId(), "Photocopie de cours", 50, 0.100);
+            validerTravail(t2.getId(), sami.getId());
+            enregistrerPaiement(t2.getId(), karim.getId(), 0, 5.000, "ESPECES");
+        } catch (Exception e) {
+            System.out.println("Erreur lors de l'initialisation : " + e.getMessage());
+        }
+    }
+
+    // =====================================================================
+    //  Méthodes de recherche internes
+    // =====================================================================
+    private Utilisateur trouverUtilisateur(long id) throws MetierException {
+        for (Utilisateur u : utilisateurs) {
+            if (u.getId() == id) {
+                return u;
+            }
+        }
+        throw new MetierException("Utilisateur introuvable.");
+    }
+
+    private Centre trouverCentre(long id) throws MetierException {
+        for (Centre c : centres) {
+            if (c.getId() == id) {
+                return c;
+            }
+        }
+        throw new MetierException("Centre introuvable.");
+    }
+
+    private Travail trouverTravail(long id) throws MetierException {
+        for (Travail t : travaux) {
+            if (t.getId() == id) {
+                return t;
+            }
+        }
+        throw new MetierException("Travail introuvable.");
+    }
+
+    private Client trouverClient(long id) throws MetierException {
+        Utilisateur u = trouverUtilisateur(id);
+        if (!(u instanceof Client)) {
+            throw new MetierException("Client introuvable.");
+        }
+        return (Client) u;
+    }
+
+    private Employe trouverEmploye(long id) throws MetierException {
+        Utilisateur u = trouverUtilisateur(id);
+        if (!(u instanceof Employe)) {
+            throw new MetierException("Employé introuvable.");
+        }
+        return (Employe) u;
+    }
+
+    private Responsable trouverResponsable(long id) throws MetierException {
+        Utilisateur u = trouverUtilisateur(id);
+        if (!(u instanceof Responsable)) {
+            throw new MetierException("Responsable introuvable.");
+        }
+        return (Responsable) u;
+    }
+
+    private boolean emailExiste(String email) {
+        for (Utilisateur u : utilisateurs) {
+            if (u.getEmail().equals(email)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean vide(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    // Vérifie les champs communs à tous les comptes et retourne l'e-mail nettoyé
+    private String verifierCompte(String nom, String prenom, String email, String mdp) throws MetierException {
+        if (vide(nom) || vide(prenom) || vide(email)) {
+            throw new MetierException("Le nom, le prénom et l'e-mail sont obligatoires.");
+        }
+        String mail = email.trim().toLowerCase();
+        if (!mail.contains("@")) {
+            throw new MetierException("Adresse e-mail invalide.");
+        }
+        if (mdp == null || mdp.length() < 6) {
+            throw new MetierException("Le mot de passe doit contenir au moins 6 caractères.");
+        }
+        if (emailExiste(mail)) {
+            throw new MetierException("Cette adresse e-mail est déjà utilisée.");
+        }
+        return mail;
+    }
+
+    private String genererReference(Centre centre, long id) {
+        return "TRV-" + centre.getCode() + "-" + String.format("%04d", id);
+    }
+
+    // Règle : un client qui a un travail non soldé ne peut pas en recevoir un nouveau
+    private void verifierClientSansImpaye(Client client) throws MetierException {
+        for (Travail t : travaux) {
+            if (t.getClient().getId() == client.getId() && t.estImpaye()) {
+                throw new MetierException("Le client a un travail non soldé (" + t.getReference()
+                        + "). Le paiement total est requis avant un nouveau travail.");
+            }
+        }
+    }
+
+    // =====================================================================
+    //  Authentification / inscription
+    // =====================================================================
+    public Utilisateur authentifier(String email, String mdp, String role) throws RemoteException, MetierException {
+        if (email == null || mdp == null || role == null) {
+            throw new MetierException("E-mail, mot de passe ou rôle incorrect.");
+        }
+        String mail = email.trim().toLowerCase();
+        for (Utilisateur u : utilisateurs) {
+            if (u.getEmail().equals(mail) && u.getRole().equals(role) && u.verifMDP(mdp)) {
+                if (!u.isActif()) {
+                    throw new MetierException("Ce compte est désactivé.");
+                }
+                return u;
+            }
+        }
+        throw new MetierException("E-mail, mot de passe ou rôle incorrect.");
+    }
+
+    public Client inscrireClient(String nom, String prenom, String email, String telephone, String mdp)
+            throws RemoteException, MetierException {
+        String mail = verifierCompte(nom, prenom, email, mdp);
+        Client c = new Client(nouvelId(), nom.trim(), prenom.trim(), mail, telephone, mdp);
+        utilisateurs.add(c);
+        return c;
+    }
+
+    // =====================================================================
+    //  Super administrateur
+    // =====================================================================
+    public Vector<Centre> listerCentres() throws RemoteException {
+        return new Vector<Centre>(centres);
+    }
+
+    public void creerCentre(String code, String nom, String ville, String adresse, String telephone)
+            throws RemoteException, MetierException {
+        if (vide(code) || vide(nom) || vide(ville)) {
+            throw new MetierException("Le code, le nom et la ville sont obligatoires.");
+        }
+        String codeCentre = code.trim().toUpperCase();
+        for (Centre c : centres) {
+            if (c.getCode().equals(codeCentre)) {
+                throw new MetierException("Le code " + codeCentre + " existe déjà.");
+            }
+        }
+        centres.add(new Centre(nouvelId(), codeCentre, nom.trim(), ville.trim(), adresse, telephone));
+    }
+
+    public void modifierCentre(long centreId, String nom, String ville, String adresse, String telephone,
+            boolean actif) throws RemoteException, MetierException {
+        Centre c = trouverCentre(centreId);
+        if (vide(nom) || vide(ville)) {
+            throw new MetierException("Le nom et la ville sont obligatoires.");
+        }
+        c.setNom(nom.trim());
+        c.setVille(ville.trim());
+        c.setAdresse(adresse);
+        c.setTelephone(telephone);
+        c.setActif(actif);
+    }
+
+    public void supprimerCentre(long centreId) throws RemoteException, MetierException {
+        Centre c = trouverCentre(centreId);
+        for (Utilisateur u : utilisateurs) {
+            if (u instanceof Employe && ((Employe) u).getCentre().getId() == centreId) {
+                throw new MetierException("Impossible : ce centre a encore des employés.");
+            }
+            if (u instanceof Responsable && ((Responsable) u).getCentre().getId() == centreId) {
+                throw new MetierException("Impossible : supprimez d'abord le responsable de ce centre.");
+            }
+        }
+        for (Travail t : travaux) {
+            if (t.getCentre().getId() == centreId) {
+                throw new MetierException("Impossible : ce centre a des travaux enregistrés.");
+            }
+        }
+        centres.remove(c);
+    }
+
+    public Vector<Responsable> listerResponsables() throws RemoteException {
+        Vector<Responsable> resultat = new Vector<Responsable>();
+        for (Utilisateur u : utilisateurs) {
+            if (u instanceof Responsable) {
+                resultat.add((Responsable) u);
+            }
+        }
+        return resultat;
+    }
+
+    public void creerResponsable(long centreId, String nom, String prenom, String email, String telephone,
+            String mdp) throws RemoteException, MetierException {
+        Centre centre = trouverCentre(centreId);
+        for (Responsable r : listerResponsables()) {
+            if (r.getCentre().getId() == centreId) {
+                throw new MetierException("Ce centre a déjà un responsable.");
+            }
+        }
+        String mail = verifierCompte(nom, prenom, email, mdp);
+        long id = nouvelId();
+        utilisateurs.add(new Responsable(id, nom.trim(), prenom.trim(), mail, telephone, mdp, "RESP-" + id, centre));
+    }
+
+    public void supprimerResponsable(long responsableId) throws RemoteException, MetierException {
+        utilisateurs.remove(trouverResponsable(responsableId));
+    }
+
+    public Vector<Utilisateur> listerUtilisateurs() throws RemoteException {
+        return new Vector<Utilisateur>(utilisateurs);
+    }
+
+    public void changerEtatCompte(long utilisateurId) throws RemoteException, MetierException {
+        Utilisateur u = trouverUtilisateur(utilisateurId);
+        if (u instanceof SuperAdministrateur) {
+            throw new MetierException("Le compte du super administrateur ne peut pas être désactivé.");
+        }
+        u.setActif(!u.isActif());
+    }
+
+    public Vector<RapportCentre> rapportGlobal() throws RemoteException {
+        Vector<RapportCentre> rapport = new Vector<RapportCentre>();
+        for (Centre c : centres) {
+            int nb = 0;
+            int termines = 0;
+            double facture = 0;
+            double encaisse = 0;
+            for (Travail t : travaux) {
+                if (t.getCentre().getId() == c.getId() && t.getStatut() != StatutTravail.ANNULE) {
+                    nb++;
+                    if (t.estTermine()) {
+                        termines++;
+                    }
+                    facture = facture + t.getMontantTot();
+                    encaisse = encaisse + t.getMontantPaye();
+                }
+            }
+            rapport.add(new RapportCentre(c, nb, termines, facture, encaisse));
+        }
+        return rapport;
+    }
+
+    // =====================================================================
+    //  Responsable de centre
+    // =====================================================================
+    public Vector<Employe> listerEmployes(long centreId) throws RemoteException {
+        Vector<Employe> resultat = new Vector<Employe>();
+        for (Utilisateur u : utilisateurs) {
+            if (u instanceof Employe && ((Employe) u).getCentre().getId() == centreId) {
+                resultat.add((Employe) u);
+            }
+        }
+        return resultat;
+    }
+
+    public void creerEmploye(long centreId, String nom, String prenom, String email, String telephone, String mdp)
+            throws RemoteException, MetierException {
+        Centre centre = trouverCentre(centreId);
+        String mail = verifierCompte(nom, prenom, email, mdp);
+        long id = nouvelId();
+        utilisateurs.add(new Employe(id, nom.trim(), prenom.trim(), mail, telephone, mdp, "EMP-" + id, centre));
+    }
+
+    public void supprimerEmploye(long centreId, long employeId) throws RemoteException, MetierException {
+        Employe e = trouverEmploye(employeId);
+        if (e.getCentre().getId() != centreId) {
+            throw new MetierException("Cet employé n'appartient pas à votre centre.");
+        }
+        for (Travail t : travaux) {
+            if (t.getEmploye() != null && t.getEmploye().getId() == employeId) {
+                throw new MetierException("Impossible : cet employé a enregistré des travaux. Désactivez son compte.");
+            }
+        }
+        utilisateurs.remove(e);
+    }
+
+    public void validerTravail(long travailId, long responsableId) throws RemoteException, MetierException {
+        Responsable r = trouverResponsable(responsableId);
+        Travail t = trouverTravail(travailId);
+        if (t.getCentre().getId() != r.getCentre().getId()) {
+            throw new MetierException("Ce travail n'appartient pas à votre centre.");
+        }
+        t.valider(r);
+    }
+
+    public Vector<Paiement> listerPaiementsCentre(long centreId) throws RemoteException {
+        Vector<Paiement> resultat = new Vector<Paiement>();
+        for (Travail t : travaux) {
+            if (t.getCentre().getId() == centreId) {
+                resultat.addAll(t.getPaiements());
+            }
+        }
+        return resultat;
+    }
+
+    // Recherche (ou crée) la caisse d'un centre pour un jour donné puis la recalcule
+    private CaisseJournaliere trouverCaisse(Centre centre, String jour) throws MetierException {
+        CaisseJournaliere caisse = null;
+        for (CaisseJournaliere c : caisses) {
+            if (c.getCentre().getId() == centre.getId() && Outils.jour(c.getDate()).equals(jour)) {
+                caisse = c;
+            }
+        }
+        if (caisse == null) {
+            Date date;
+            try {
+                date = new SimpleDateFormat("yyyy-MM-dd").parse(jour);
+            } catch (Exception e) {
+                throw new MetierException("Date invalide (format attendu : aaaa-mm-jj).");
+            }
+            caisse = new CaisseJournaliere(centre, date);
+            caisses.add(caisse);
+        }
+
+        Vector<Paiement> duJour = new Vector<Paiement>();
+        double totalTermines = 0;
+        for (Travail t : travaux) {
+            if (t.getCentre().getId() != centre.getId()) {
+                continue;
+            }
+            for (Paiement p : t.getPaiements()) {
+                if (Outils.jour(p.getDate()).equals(jour)) {
+                    duJour.add(p);
+                    if (t.estTermine()) {
+                        totalTermines = totalTermines + p.getMontant();
+                    }
+                }
+            }
+        }
+        caisse.recalculer(duJour, totalTermines);
+        return caisse;
+    }
+
+    public CaisseJournaliere consulterCaisse(long centreId, String jour) throws RemoteException, MetierException {
+        return trouverCaisse(trouverCentre(centreId), jour);
+    }
+
+    public void verifierCaisse(long centreId, String jour, long responsableId)
+            throws RemoteException, MetierException {
+        Responsable r = trouverResponsable(responsableId);
+        if (r.getCentre().getId() != centreId) {
+            throw new MetierException("Cette caisse n'appartient pas à votre centre.");
+        }
+        trouverCaisse(trouverCentre(centreId), jour).verifier(r);
+    }
+
+    // =====================================================================
+    //  Employé
+    // =====================================================================
+    public Vector<Client> listerClients() throws RemoteException {
+        Vector<Client> resultat = new Vector<Client>();
+        for (Utilisateur u : utilisateurs) {
+            if (u instanceof Client) {
+                resultat.add((Client) u);
+            }
+        }
+        return resultat;
+    }
+
+    public Travail creerTravailSimple(long employeId, long clientId, String description, int quantite,
+            double tarifUnitaire) throws RemoteException, MetierException {
+        Employe employe = trouverEmploye(employeId);
+        Client client = trouverClient(clientId);
+        if (vide(description)) {
+            throw new MetierException("La description est obligatoire.");
+        }
+        if (quantite <= 0 || tarifUnitaire <= 0) {
+            throw new MetierException("La quantité et le tarif doivent être supérieurs à 0.");
+        }
+        verifierClientSansImpaye(client);
+
+        long id = nouvelId();
+        Travail t = new TravailSimple(id, genererReference(employe.getCentre(), id), description.trim(), client,
+                employe.getCentre(), employe, quantite, tarifUnitaire);
+        travaux.add(t);
+        return t;
+    }
+
+    public Travail creerTravailComposite(long employeId, long clientId, String description,
+            Vector<LigneTravail> lignes) throws RemoteException, MetierException {
+        Employe employe = trouverEmploye(employeId);
+        Client client = trouverClient(clientId);
+        if (vide(description)) {
+            throw new MetierException("La description est obligatoire.");
+        }
+        if (lignes == null || lignes.isEmpty()) {
+            throw new MetierException("Un travail composite doit avoir au moins une ligne.");
+        }
+        for (LigneTravail l : lignes) {
+            if (vide(l.getDescription()) || l.getQuantite() <= 0 || l.getTarifUnitaire() <= 0) {
+                throw new MetierException("Chaque ligne doit avoir une description, une quantité et un tarif > 0.");
+            }
+        }
+        verifierClientSansImpaye(client);
+
+        long id = nouvelId();
+        TravailComposite t = new TravailComposite(id, genererReference(employe.getCentre(), id),
+                description.trim(), client, employe.getCentre(), employe);
+        for (LigneTravail l : lignes) {
+            t.ajouterLigne(l);
+        }
+        travaux.add(t);
+        return t;
+    }
+
+    // Vérifie que l'employé travaille dans le centre du travail
+    private Travail trouverTravailDeEmploye(long travailId, long employeId) throws MetierException {
+        Employe e = trouverEmploye(employeId);
+        Travail t = trouverTravail(travailId);
+        if (t.getCentre().getId() != e.getCentre().getId()) {
+            throw new MetierException("Ce travail n'appartient pas à votre centre.");
+        }
+        return t;
+    }
+
+    public void demarrerTravail(long travailId, long employeId) throws RemoteException, MetierException {
+        trouverTravailDeEmploye(travailId, employeId).demarrerTraitement();
+    }
+
+    public void demarrerLigne(long travailId, int numeroLigne, long employeId)
+            throws RemoteException, MetierException {
+        Travail t = trouverTravailDeEmploye(travailId, employeId);
+        if (!(t instanceof TravailComposite)) {
+            throw new MetierException("Ce travail n'a pas de lignes.");
+        }
+        LigneTravail ligne = ((TravailComposite) t).getLigne(numeroLigne);
+        if (ligne == null) {
+            throw new MetierException("Ligne introuvable.");
+        }
+        if (!t.estValide()) {
+            throw new MetierException("Le travail doit d'abord être validé par le responsable.");
+        }
+        ligne.demarrerTraitement();
+        // le travail passe aussi "en cours" quand sa première ligne démarre
+        if (t.getStatut() == StatutTravail.EN_ATTENTE || t.getStatut() == StatutTravail.PARTIELLEMENT_PAYE) {
+            t.demarrerTraitement();
+        }
+    }
+
+    public Travail enregistrerPaiement(long travailId, long employeId, int numeroLigne, double montant,
+            String mode) throws RemoteException, MetierException {
+        Travail t = trouverTravailDeEmploye(travailId, employeId);
+        ModePaiement modePaiement;
+        try {
+            modePaiement = ModePaiement.valueOf(mode);
+        } catch (Exception e) {
+            throw new MetierException("Mode de paiement invalide.");
+        }
+
+        boolean etaitTermine = t.estTermine();
+        Paiement p = new Paiement(nouvelId(), t.getReference(), numeroLigne, Outils.arrondir(montant),
+                modePaiement);
+        t.enregistrerPaiement(p);
+
+        // Paiement complet : le travail est terminé et le score de fidélité est mis à jour
+        if (!etaitTermine && t.estTermine()) {
+            t.getClient().getCompte().crediter(t);
+        }
+        return t;
+    }
+
+    // =====================================================================
+    //  Travaux
+    // =====================================================================
+    public Vector<Travail> listerTravauxCentre(long centreId) throws RemoteException {
+        Vector<Travail> resultat = new Vector<Travail>();
+        for (Travail t : travaux) {
+            if (t.getCentre().getId() == centreId) {
+                resultat.add(0, t); // les plus récents en premier
+            }
+        }
+        return resultat;
+    }
+
+    public Vector<Travail> listerTravauxClient(long clientId) throws RemoteException {
+        Vector<Travail> resultat = new Vector<Travail>();
+        for (Travail t : travaux) {
+            if (t.getClient().getId() == clientId) {
+                resultat.add(0, t);
+            }
+        }
+        return resultat;
+    }
+
+    public Travail getTravail(long travailId) throws RemoteException, MetierException {
+        return trouverTravail(travailId);
+    }
+
+    // =====================================================================
+    //  Client
+    // =====================================================================
+    public Travail demanderTravail(long clientId, long centreId, String description, int quantite)
+            throws RemoteException, MetierException {
+        Client client = trouverClient(clientId);
+        Centre centre = trouverCentre(centreId);
+        if (!centre.isActif()) {
+            throw new MetierException("Ce centre est actuellement fermé.");
+        }
+        if (vide(description)) {
+            throw new MetierException("La description est obligatoire.");
+        }
+        if (quantite <= 0) {
+            throw new MetierException("La quantité doit être supérieure à 0.");
+        }
+        verifierClientSansImpaye(client);
+
+        long id = nouvelId();
+        Travail t = new TravailSimple(id, genererReference(centre, id), description.trim(), client, centre, null,
+                quantite, TARIF_PAR_DEFAUT);
+        travaux.add(t);
+        return t;
+    }
+
+    public void annulerTravail(long clientId, long travailId) throws RemoteException, MetierException {
+        Travail t = trouverTravail(travailId);
+        if (t.getClient().getId() != clientId) {
+            throw new MetierException("Ce travail ne vous appartient pas.");
+        }
+        t.annuler();
+    }
+
+    public CompteFidelite consulterFidelite(long clientId) throws RemoteException, MetierException {
+        return trouverClient(clientId).getCompte();
+    }
+}

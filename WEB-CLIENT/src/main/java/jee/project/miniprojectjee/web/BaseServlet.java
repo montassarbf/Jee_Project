@@ -1,0 +1,144 @@
+package jee.project.miniprojectjee.web;
+
+import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
+import jee.project.miniprojectjee.models.MetierException;
+import jee.project.miniprojectjee.models.Utilisateur;
+import jee.project.miniprojectjee.services.IPhotocopie;
+
+// Contrôleur commun : vérifie la session, appelle le serveur RMI et choisit la JSP.
+// Chaque acteur (admin, responsable, employé, client) a son servlet qui hérite de cette classe.
+public abstract class BaseServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+    private static final Logger LOGGER = Logger.getLogger(BaseServlet.class.getName());
+
+    // Rôle autorisé : SUPER_ADMIN, RESPONSABLE_CENTRE, EMPLOYEE ou CLIENT
+    protected abstract String role();
+
+    // Nom du dossier des JSP et de l'URL : "admin", "responsable", "employe", "client"
+    protected abstract String dossier();
+
+    protected abstract String pageParDefaut();
+
+    // Prépare les données de la page demandée et retourne le nom de la JSP
+    protected abstract String afficher(HttpServletRequest req, IPhotocopie service, Utilisateur user, String page)
+            throws Exception;
+
+    // Exécute une action (formulaire POST) et retourne le message de succès
+    protected abstract String traiter(HttpServletRequest req, IPhotocopie service, Utilisateur user, String action)
+            throws Exception;
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        Utilisateur user = verifierSession(req, resp);
+        if (user == null) {
+            return;
+        }
+        String page = req.getParameter("page");
+        if (page == null || page.isEmpty()) {
+            page = pageParDefaut();
+        }
+        req.setAttribute("user", user);
+        req.setAttribute("chemin", req.getContextPath() + "/" + dossier());
+        req.setAttribute("page", page);
+
+        try {
+            IPhotocopie service = RmiClient.getService();
+            String jsp = afficher(req, service, user, page);
+            req.getRequestDispatcher("/WEB-INF/jsp/" + dossier() + "/" + jsp + ".jsp").forward(req, resp);
+        } catch (MetierException e) {
+            req.setAttribute("erreurMessage", e.getMessage());
+            req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Erreur serveur", e);
+            req.setAttribute("erreurMessage",
+                    "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
+            req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        Utilisateur user = verifierSession(req, resp);
+        if (user == null) {
+            return;
+        }
+        HttpSession session = req.getSession();
+        String action = req.getParameter("action");
+        try {
+            IPhotocopie service = RmiClient.getService();
+            String message = traiter(req, service, user, action);
+            session.setAttribute("flashSuccess", message);
+        } catch (MetierException e) {
+            session.setAttribute("flashError", e.getMessage());
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Erreur serveur", e);
+            session.setAttribute("flashError",
+                    "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
+        }
+
+        // Après un POST on redirige (le message est affiché une seule fois)
+        String retour = (String) req.getAttribute("retour");
+        if (retour == null) {
+            retour = req.getParameter("retour");
+        }
+        if (retour == null || !retour.matches("[a-zA-Z0-9_=&-]+")) {
+            retour = pageParDefaut();
+        }
+        resp.sendRedirect(req.getContextPath() + "/" + dossier() + "?page=" + retour);
+    }
+
+    // Retourne l'utilisateur connecté, ou null (et redirige vers la connexion)
+    private Utilisateur verifierSession(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        HttpSession session = req.getSession(false);
+        Utilisateur user = null;
+        if (session != null) {
+            user = (Utilisateur) session.getAttribute("user");
+        }
+        if (user == null || !user.getRole().equals(role())) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return null;
+        }
+        return user;
+    }
+
+    // ---------- lecture des paramètres ----------
+    protected String texte(HttpServletRequest req, String nom) {
+        String v = req.getParameter(nom);
+        return v == null ? "" : v.trim();
+    }
+
+    protected long entierLong(HttpServletRequest req, String nom) throws MetierException {
+        try {
+            return Long.parseLong(texte(req, nom));
+        } catch (NumberFormatException e) {
+            throw new MetierException("Paramètre invalide : " + nom);
+        }
+    }
+
+    protected int entier(HttpServletRequest req, String nom) throws MetierException {
+        try {
+            return Integer.parseInt(texte(req, nom));
+        } catch (NumberFormatException e) {
+            throw new MetierException("Veuillez saisir un nombre entier valide.");
+        }
+    }
+
+    protected double decimal(HttpServletRequest req, String nom) throws MetierException {
+        try {
+            return Double.parseDouble(texte(req, nom).replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new MetierException("Veuillez saisir un montant valide.");
+        }
+    }
+}

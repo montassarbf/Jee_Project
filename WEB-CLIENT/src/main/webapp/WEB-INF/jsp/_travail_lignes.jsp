@@ -1,0 +1,47 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Nécessite : Travail travail, boolean agirLignes (true pour l'employé : bouton "Démarrer") --%>
+<% if (travail instanceof TravailComposite) { TravailComposite tc = (TravailComposite) travail; %>
+<h2 class="section-title">Lignes du travail <span class="muted" style="font-weight:400">(les lignes urgentes sont traitées en priorité)</span></h2>
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+        <tr>
+            <th>N°</th><th>Description</th><th>Priorité</th><th class="num">Qté</th>
+            <th class="num">Tarif unitaire</th><th class="num">Tarif appliqué</th>
+            <th class="num">Montant</th><th class="num">Payé</th><th>État</th>
+            <% if (agirLignes) { %><th></th><% } %>
+        </tr>
+        </thead>
+        <tbody>
+        <% for (LigneTravail l : tc.getLignesParPriorite()) { %>
+        <tr>
+            <td><%= l.getNumero() %></td>
+            <td><%= Util.esc(l.getDescription()) %></td>
+            <td><span class="badge <%= l.getPriorite() == Priorite.URGENTE ? "b-urgent" : "b-normal" %>"><%= l.getPriorite().getLabel() %></span></td>
+            <td class="num"><%= l.getQuantite() %></td>
+            <td class="num"><%= Util.dt(l.getTarifUnitaire()) %></td>
+            <td class="num"><%= Util.dt(l.getTarifApplique()) %></td>
+            <td class="num"><%= Util.dt(l.getMontantTot()) %></td>
+            <td class="num"><%= Util.dt(l.getMontantPaye()) %></td>
+            <td><%= Util.badge(l.getStatut()) %></td>
+            <% if (agirLignes) { %>
+            <td>
+                <% if (travail.estValide() && (l.getStatut() == StatutTravail.EN_ATTENTE || l.getStatut() == StatutTravail.PARTIELLEMENT_PAYE)) { %>
+                <form method="post" action="<%= chemin %>">
+                    <input type="hidden" name="action" value="demarrerLigne">
+                    <input type="hidden" name="travailId" value="<%= travail.getId() %>">
+                    <input type="hidden" name="numeroLigne" value="<%= l.getNumero() %>">
+                    <button type="submit" class="btn-sm ghost">Démarrer</button>
+                </form>
+                <% } %>
+            </td>
+            <% } %>
+        </tr>
+        <% } %>
+        </tbody>
+        <tfoot>
+        <tr><td colspan="6">Total</td><td class="num"><%= Util.dt(tc.getMontantTot()) %></td><td class="num"><%= Util.dt(tc.getMontantPaye()) %></td><td colspan="<%= agirLignes ? 2 : 1 %>"></td></tr>
+        </tfoot>
+    </table>
+</div>
+<% } %>

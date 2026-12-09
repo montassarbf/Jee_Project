@@ -1,0 +1,56 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%
+    boolean agirLignes = true;
+    boolean peutDemarrer = travail.estValide()
+            && (travail.getStatut() == StatutTravail.EN_ATTENTE || travail.getStatut() == StatutTravail.PARTIELLEMENT_PAYE);
+    boolean peutPayer = travail.getStatut() != StatutTravail.TERMINE && travail.getStatut() != StatutTravail.ANNULE;
+%>
+<h1 class="page-title">Travail <%= Util.esc(travail.getReference()) %></h1>
+<p class="page-sub"><a class="ref" href="<%= chemin %>?page=travaux">← Retour aux travaux</a></p>
+
+<% if (peutDemarrer) { %>
+<form method="post" action="<%= chemin %>" style="margin-bottom:18px">
+    <input type="hidden" name="action" value="demarrerTravail">
+    <input type="hidden" name="travailId" value="<%= travail.getId() %>">
+    <button type="submit" class="btn-primary">Démarrer le traitement</button>
+</form>
+<% } else if (!travail.estValide() && travail.getStatut() != StatutTravail.ANNULE) { %>
+<div class="alert" style="background:#fff1dd;color:#c27a0a;border-color:#c27a0a">En attente de validation par le responsable du centre avant de pouvoir démarrer.</div>
+<% } %>
+
+<%@ include file="/WEB-INF/jsp/_travail_info.jsp" %>
+<%@ include file="/WEB-INF/jsp/_travail_lignes.jsp" %>
+
+<% if (peutPayer) { %>
+<div class="panel" style="margin-top:24px">
+    <h2>Enregistrer un paiement</h2>
+    <form method="post" action="<%= chemin %>">
+        <input type="hidden" name="action" value="enregistrerPaiement">
+        <input type="hidden" name="travailId" value="<%= travail.getId() %>">
+        <div class="form-grid">
+            <div class="field"><label>Appliquer à</label>
+                <select name="numeroLigne">
+                    <option value="0">Ensemble du travail (solde : <%= Util.dt(travail.getSoldeRestant()) %>)</option>
+                    <% if (travail instanceof TravailComposite) {
+                        for (LigneTravail l : ((TravailComposite) travail).getLignes()) {
+                            if (l.getSoldeRestant() > 0) { %>
+                    <option value="<%= l.getNumero() %>">Ligne <%= l.getNumero() %> — <%= Util.esc(l.getDescription()) %> (reste <%= Util.dt(l.getSoldeRestant()) %>)</option>
+                    <%      }
+                        }
+                    } %>
+                </select></div>
+            <div class="field"><label>Montant (DT)</label><input type="text" name="montant" value="<%= travail.getSoldeRestant() %>" required></div>
+            <div class="field"><label>Mode de paiement</label>
+                <select name="mode">
+                    <% for (ModePaiement m : ModePaiement.values()) { %><option value="<%= m.name() %>"><%= m.getLabel() %></option><% } %>
+                </select></div>
+        </div>
+        <button type="submit" class="btn-primary">Enregistrer le paiement</button>
+        <p class="hint">Quand le solde atteint 0, le travail passe automatiquement à « Terminé » et le score de fidélité du client est mis à jour.</p>
+    </form>
+</div>
+<% } %>
+
+<%@ include file="/WEB-INF/jsp/_travail_paiements.jsp" %>
+<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
