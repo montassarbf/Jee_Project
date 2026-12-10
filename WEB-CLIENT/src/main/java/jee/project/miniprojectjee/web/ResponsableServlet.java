@@ -1,7 +1,12 @@
 package jee.project.miniprojectjee.web;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Vector;
 
 import javax.servlet.annotation.WebServlet;
@@ -9,6 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import jee.project.miniprojectjee.models.MetierException;
+import jee.project.miniprojectjee.models.ModePaiement;
 import jee.project.miniprojectjee.models.Paiement;
 import jee.project.miniprojectjee.models.Responsable;
 import jee.project.miniprojectjee.models.Travail;
@@ -96,31 +102,70 @@ public class ResponsableServlet extends BaseServlet {
     }
 
     // Filtre les paiements du centre : période (du/au), mode de paiement, texte (travail, client, paiement)
-    private Vector<Paiement> filtrerPaiements(HttpServletRequest req, IPhotocopie service, long centreId)
+    Vector<Paiement> filtrerPaiements(HttpServletRequest req, IPhotocopie service, long centreId)
             throws Exception {
         String du = texte(req, "du");
         String au = texte(req, "au");
-        String mode = texte(req, "mode");
-        String q = texte(req, "q").toLowerCase();
-        Vector<Paiement> resultat = new Vector<Paiement>();
-        for (Paiement p : service.listerPaiementsCentre(centreId)) {
-            String jourPaiement = Util.jour(p.getDate());
-            if (!du.isEmpty() && jourPaiement.compareTo(du) < 0) {
-                continue;
+        LocalDate dateDebut = dateFiltre(du, "du");
+        LocalDate dateFin = dateFiltre(au, "au");
+        String modeValeur = texte(req, "mode");
+        ModePaiement mode = null;
+        if (!modeValeur.isEmpty()) {
+            try {
+                mode = ModePaiement.valueOf(modeValeur);
+            } catch (IllegalArgumentException e) {
+                throw new MetierException("Mode de paiement invalide.");
             }
-            if (!au.isEmpty() && jourPaiement.compareTo(au) > 0) {
-                continue;
-            }
-            if (!mode.isEmpty() && !p.estRemboursement() && !p.getMode().name().equals(mode)) {
-                continue;
-            }
-            if (!q.isEmpty() && !(p.getReferenceTravail().toLowerCase().contains(q)
-                    || p.getNomClient().toLowerCase().contains(q) || p.getReference().toLowerCase().contains(q))) {
-                continue;
-            }
-            resultat.add(0, p); // les plus récents en premier
         }
+        String q = texte(req, "q").toLowerCase(Locale.ROOT);
+        Vector<Paiement> paiementsCentre = service.listerPaiementsCentre(centreId);
+        if (paiementsCentre == null) {
+            throw new IllegalStateException("Le serveur RMI a retourné une liste de paiements nulle.");
+        }
+        Vector<Paiement> resultat = new Vector<Paiement>();
+        for (Paiement p : paiementsCentre) {
+            if (p == null) {
+                continue;
+            }
+            Date datePaiement = p.getDate();
+            if (dateDebut != null || dateFin != null) {
+                if (datePaiement == null) {
+                    continue;
+                }
+                LocalDate jourPaiement = datePaiement.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                if (dateDebut != null && jourPaiement.isBefore(dateDebut)) {
+                    continue;
+                }
+                if (dateFin != null && jourPaiement.isAfter(dateFin)) {
+                    continue;
+                }
+            }
+            if (mode != null && p.getMode() != mode) {
+                continue;
+            }
+            if (!q.isEmpty() && !(contient(p.getReference(), q) || contient(p.getReferenceTravail(), q)
+                    || contient(p.getNomClient(), q))) {
+                continue;
+            }
+            resultat.add(p);
+        }
+        resultat.sort(Comparator.comparing(Paiement::getDate, Comparator.nullsLast(Comparator.reverseOrder())));
         return resultat;
+    }
+
+    private LocalDate dateFiltre(String valeur, String nom) throws MetierException {
+        if (valeur.isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(valeur);
+        } catch (DateTimeParseException e) {
+            throw new MetierException("Date invalide pour le filtre " + nom + " (format attendu : aaaa-mm-jj).");
+        }
+    }
+
+    private boolean contient(String valeur, String recherche) {
+        return valeur != null && valeur.toLowerCase(Locale.ROOT).contains(recherche);
     }
 
     protected String traiter(HttpServletRequest req, IPhotocopie service, Utilisateur user, String action)
