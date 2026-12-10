@@ -74,6 +74,11 @@ public class EmployeServlet extends BaseServlet {
             req.setAttribute("retour", "detail&id=" + t.getId());
             return "Travail " + t.getReference() + " enregistré.";
         }
+        if ("validerTravail".equals(action)) {
+            service.validerTravail(travailId, employeId, lireTarifs(req));
+            req.setAttribute("retour", retourDetail);
+            return "Travail validé.";
+        }
         if ("demarrerTravail".equals(action)) {
             service.demarrerTravail(travailId, employeId);
             req.setAttribute("retour", retourDetail);
@@ -94,6 +99,23 @@ public class EmployeServlet extends BaseServlet {
             return "Paiement enregistré. Solde restant : " + Util.dt(t.getSoldeRestant()) + ".";
         }
         throw new MetierException("Action inconnue.");
+    }
+
+    // Lit les prix unitaires saisis à la validation (liste vide si aucun prix n'est demandé)
+    private Vector<Double> lireTarifs(HttpServletRequest req) throws MetierException {
+        Vector<Double> tarifs = new Vector<Double>();
+        String[] valeurs = req.getParameterValues("tarif");
+        if (valeurs == null) {
+            return tarifs;
+        }
+        for (int i = 0; i < valeurs.length; i++) {
+            try {
+                tarifs.add(Double.parseDouble(valeurs[i].trim().replace(',', '.')));
+            } catch (NumberFormatException e) {
+                throw new MetierException("Prix " + (i + 1) + " invalide : saisissez un nombre (ex : 0.100).");
+            }
+        }
+        return tarifs;
     }
 
     // Lit les lignes du formulaire (les lignes vides sont ignorées)

@@ -12,7 +12,7 @@
 <div class="table-wrap">
     <% if (travaux.isEmpty()) { %><div class="empty">Aucun travail enregistré.</div><% } else { %>
     <table class="table">
-        <thead><tr><th>Référence</th><th>Client</th><th>Description</th><th>Type</th><th>État</th>
+        <thead><tr><th>Référence</th><th>Client</th><th>Description</th><th>Type</th><th>État</th><th>Validation</th>
             <th class="num">Total</th><th class="num">Payé</th><th class="num">Reste</th><th></th></tr></thead>
         <tbody>
         <% for (Travail t : travaux) { %>
@@ -22,6 +22,7 @@
             <td><%= Util.esc(t.getDescription()) %></td>
             <td><%= t.getType().equals("COMPOSITE") ? "Composite" : "Simple" %></td>
             <td><%= Util.badge(t.getStatut()) %></td>
+            <td><%= t.estValide() ? "Validé" : "<span class=\"muted\">À valider</span>" %></td>
             <td class="num"><%= Util.dt(t.getMontantTot()) %></td>
             <td class="num"><%= Util.dt(t.getMontantPaye()) %></td>
             <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>

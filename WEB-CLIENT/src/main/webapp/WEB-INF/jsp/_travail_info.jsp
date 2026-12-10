@@ -17,6 +17,9 @@
     <% if (travail instanceof TravailSimple) { TravailSimple ts = (TravailSimple) travail; %>
     <p class="muted" style="margin-top:6px"><%= ts.getQuantite() %> × <%= Util.dt(ts.getTarifUnitaire()) %></p>
     <% } %>
+    <% if (travail.getMontantTot() == 0 && travail.getStatut() != StatutTravail.ANNULE) { %>
+    <p class="muted" style="margin-top:6px">Le prix unitaire sera fixé par l'employé lors de la validation.</p>
+    <% } %>
 </div>
 
 <div class="stats">

@@ -58,8 +58,6 @@ public interface IPhotocopie extends Remote {
 
     void supprimerEmploye(long centreId, long employeId) throws RemoteException, MetierException;
 
-    void validerTravail(long travailId, long responsableId) throws RemoteException, MetierException;
-
     Vector<Paiement> listerPaiementsCentre(long centreId) throws RemoteException;
 
     CaisseJournaliere consulterCaisse(long centreId, String jour) throws RemoteException, MetierException;
@@ -73,6 +71,11 @@ public interface IPhotocopie extends Remote {
             throws RemoteException, MetierException;
 
     Travail creerTravailComposite(long employeId, long clientId, String description, Vector<LigneTravail> lignes)
+            throws RemoteException, MetierException;
+
+    // tarifs : les prix unitaires saisis par l'employé pour une demande du client
+    // (1 prix pour un travail simple, 1 prix par ligne pour un composite) ; vide pour un travail créé par l'employé
+    void validerTravail(long travailId, long employeId, Vector<Double> tarifs)
             throws RemoteException, MetierException;
 
     void demarrerTravail(long travailId, long employeId) throws RemoteException, MetierException;

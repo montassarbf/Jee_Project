@@ -12,7 +12,7 @@ import jee.project.miniprojectjee.models.Travail;
 import jee.project.miniprojectjee.models.Utilisateur;
 import jee.project.miniprojectjee.services.IPhotocopie;
 
-// Responsable de centre : employés, validation des travaux, paiements, caisse journalière
+// Responsable de centre : employés, suivi des travaux, paiements, caisse journalière
 @WebServlet("/responsable")
 public class ResponsableServlet extends BaseServlet {
 
@@ -68,10 +68,6 @@ public class ResponsableServlet extends BaseServlet {
             throws Exception {
         long centreId = ((Responsable) user).getCentre().getId();
 
-        if ("validerTravail".equals(action)) {
-            service.validerTravail(entierLong(req, "travailId"), user.getId());
-            return "Travail validé.";
-        }
         if ("creerEmploye".equals(action)) {
             service.creerEmploye(centreId, texte(req, "nom"), texte(req, "prenom"), texte(req, "email"),
                     texte(req, "telephone"), req.getParameter("mdp"));

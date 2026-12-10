@@ -86,6 +86,10 @@ public class LigneTravail implements Serializable {
         return tarifUnitaire;
     }
 
+    public void setTarifUnitaire(double tarifUnitaire) {
+        this.tarifUnitaire = tarifUnitaire;
+    }
+
     public Priorite getPriorite() {
         return priorite;
     }

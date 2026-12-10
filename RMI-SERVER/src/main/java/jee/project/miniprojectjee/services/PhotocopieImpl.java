@@ -30,9 +30,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
 
     private static final long serialVersionUID = 1L;
 
-    // Tarif par page pour un travail demandé directement par un client (en DT)
-    private static final double TARIF_PAR_DEFAUT = 0.100;
-
     // "Base de données" en mémoire
     private static Vector<Utilisateur> utilisateurs = new Vector<Utilisateur>();
     private static Vector<Centre> centres = new Vector<Centre>();
@@ -72,19 +69,17 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             Client ahmed = inscrireClient("Gharbi", "Ahmed", "client1@photocopie.tn", "98111111", "client123");
             Client sarra = inscrireClient("Mejri", "Sarra", "client2@photocopie.tn", "98222222", "client123");
             Employe karim = listerEmployes(mon).get(0);
-            Responsable sami = listerResponsables().get(0);
-
             // Travail composite (lignes normale + urgente), validé, partiellement payé
             Vector<LigneTravail> lignes = new Vector<LigneTravail>();
             lignes.add(new LigneTravail("Impression A4 recto - 100 pages", 100, 0.100, Priorite.NORMALE));
             lignes.add(new LigneTravail("Reliure du mémoire", 1, 5.000, Priorite.URGENTE));
             Travail t1 = creerTravailComposite(karim.getId(), ahmed.getId(), "Mémoire de fin d'études", lignes);
-            validerTravail(t1.getId(), sami.getId());
+            validerTravail(t1.getId(), karim.getId(), new Vector<Double>());
             enregistrerPaiement(t1.getId(), karim.getId(), 0, 5.000, "ESPECES");
 
             // Travail simple entièrement payé -> terminé, score de fidélité mis à jour
             Travail t2 = creerTravailSimple(karim.getId(), sarra.getId(), "Photocopie de cours", 50, 0.100);
-            validerTravail(t2.getId(), sami.getId());
+            validerTravail(t2.getId(), karim.getId(), new Vector<Double>());
             enregistrerPaiement(t2.getId(), karim.getId(), 0, 5.000, "ESPECES");
         } catch (Exception e) {
             System.out.println("Erreur lors de l'initialisation : " + e.getMessage());
@@ -364,15 +359,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         utilisateurs.remove(e);
     }
 
-    public void validerTravail(long travailId, long responsableId) throws RemoteException, MetierException {
-        Responsable r = trouverResponsable(responsableId);
-        Travail t = trouverTravail(travailId);
-        if (t.getCentre().getId() != r.getCentre().getId()) {
-            throw new MetierException("Ce travail n'appartient pas à votre centre.");
-        }
-        t.valider(r);
-    }
-
     public Vector<Paiement> listerPaiementsCentre(long centreId) throws RemoteException {
         Vector<Paiement> resultat = new Vector<Paiement>();
         for (Travail t : travaux) {
@@ -503,6 +489,49 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return t;
     }
 
+    // L'employé valide un travail. Pour une demande du client (employe == null), il doit d'abord saisir
+    // le prix unitaire : 1 prix pour un travail simple, 1 prix par ligne (dans l'ordre) pour un composite.
+    public void validerTravail(long travailId, long employeId, Vector<Double> tarifs)
+            throws RemoteException, MetierException {
+        Employe employe = trouverEmploye(employeId);
+        Travail t = trouverTravailDeEmploye(travailId, employeId);
+        if (t.estValide()) {
+            throw new MetierException("Ce travail est déjà validé.");
+        }
+        boolean demandeClient = (t.getEmploye() == null);
+
+        // 1) on vérifie les prix avant de modifier quoi que ce soit
+        if (demandeClient) {
+            int attendu = 1;
+            if (t instanceof TravailComposite) {
+                attendu = ((TravailComposite) t).getLignes().size();
+            }
+            if (tarifs == null || tarifs.size() != attendu) {
+                throw new MetierException("Veuillez saisir le prix unitaire de chaque ligne.");
+            }
+            for (double prix : tarifs) {
+                if (prix <= 0) {
+                    throw new MetierException("Chaque prix unitaire doit être supérieur à 0.");
+                }
+            }
+        }
+
+        // 2) validation (refusée si le travail est annulé)
+        t.valider(employe);
+
+        // 3) on enregistre les prix
+        if (demandeClient) {
+            if (t instanceof TravailComposite) {
+                Vector<LigneTravail> lignes = ((TravailComposite) t).getLignes();
+                for (int i = 0; i < lignes.size(); i++) {
+                    lignes.get(i).setTarifUnitaire(tarifs.get(i));
+                }
+            } else {
+                ((TravailSimple) t).setTarifUnitaire(tarifs.get(0));
+            }
+        }
+    }
+
     public void demarrerTravail(long travailId, long employeId) throws RemoteException, MetierException {
         trouverTravailDeEmploye(travailId, employeId).demarrerTraitement();
     }
@@ -518,7 +547,7 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             throw new MetierException("Ligne introuvable.");
         }
         if (!t.estValide()) {
-            throw new MetierException("Le travail doit d'abord être validé par le responsable.");
+            throw new MetierException("Le travail doit d'abord être validé par l'employé.");
         }
         ligne.demarrerTraitement();
         // le travail passe aussi "en cours" quand sa première ligne démarre
@@ -596,7 +625,7 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
 
         long id = nouvelId();
         Travail t = new TravailSimple(id, genererReference(centre, id), description.trim(), client, centre, null,
-                quantite, TARIF_PAR_DEFAUT);
+                quantite, 0); // le prix unitaire sera fixé par l'employé à la validation
         travaux.add(t);
         return t;
     }
@@ -627,9 +656,8 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         TravailComposite t = new TravailComposite(id, genererReference(centre, id), description.trim(), client,
                 centre, null);
         for (LigneTravail l : lignes) {
-            // on recrée la ligne avec le tarif par défaut : le client ne fixe pas les prix
-            t.ajouterLigne(new LigneTravail(l.getDescription().trim(), l.getQuantite(), TARIF_PAR_DEFAUT,
-                    l.getPriorite()));
+            // le client ne fixe pas les prix : tarif 0 en attendant la validation par l'employé
+            t.ajouterLigne(new LigneTravail(l.getDescription().trim(), l.getQuantite(), 0, l.getPriorite()));
         }
         travaux.add(t);
         return t;

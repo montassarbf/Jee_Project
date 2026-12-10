@@ -4,7 +4,8 @@
     boolean agirLignes = true;
     boolean peutDemarrer = travail.estValide()
             && (travail.getStatut() == StatutTravail.EN_ATTENTE || travail.getStatut() == StatutTravail.PARTIELLEMENT_PAYE);
-    boolean peutPayer = travail.getStatut() != StatutTravail.TERMINE && travail.getStatut() != StatutTravail.ANNULE;
+    boolean peutPayer = travail.getStatut() != StatutTravail.TERMINE && travail.getStatut() != StatutTravail.ANNULE
+            && travail.getMontantTot() > 0; // pas de paiement tant que le prix n'est pas fixé
 %>
 <h1 class="page-title">Travail <%= Util.esc(travail.getReference()) %></h1>
 <p class="page-sub"><a class="ref" href="<%= chemin %>?page=travaux">← Retour aux travaux</a></p>
@@ -16,7 +17,28 @@
     <button type="submit" class="btn-primary">Démarrer le traitement</button>
 </form>
 <% } else if (!travail.estValide() && travail.getStatut() != StatutTravail.ANNULE) { %>
-<div class="alert" style="background:#fff1dd;color:#c27a0a;border-color:#c27a0a">En attente de validation par le responsable du centre avant de pouvoir démarrer.</div>
+<div class="panel" style="margin-bottom:18px">
+    <h2>Valider le travail</h2>
+    <form method="post" action="<%= chemin %>">
+        <input type="hidden" name="action" value="validerTravail">
+        <input type="hidden" name="travailId" value="<%= travail.getId() %>">
+        <% if (travail.getEmploye() == null) { %>
+        <p class="hint" style="margin-bottom:14px">Ce travail est une demande du client : saisissez le prix unitaire avant de valider. Une ligne urgente est majorée de 50 % automatiquement.</p>
+        <div class="form-grid">
+            <% if (travail instanceof TravailComposite) {
+                for (LigneTravail l : ((TravailComposite) travail).getLignes()) { %>
+            <div class="field"><label>Ligne <%= l.getNumero() %> — <%= Util.esc(l.getDescription()) %> (<%= l.getPriorite().getLabel() %>) : prix unitaire (DT)</label>
+                <input type="text" name="tarif" placeholder="Ex : 0.100" required></div>
+            <%  }
+            } else { %>
+            <div class="field"><label>Prix unitaire par page (DT)</label>
+                <input type="text" name="tarif" placeholder="Ex : 0.100" required></div>
+            <% } %>
+        </div>
+        <% } %>
+        <button type="submit" class="btn-primary">Valider le travail</button>
+    </form>
+</div>
 <% } %>
 
 <%@ include file="/WEB-INF/jsp/_travail_info.jsp" %>

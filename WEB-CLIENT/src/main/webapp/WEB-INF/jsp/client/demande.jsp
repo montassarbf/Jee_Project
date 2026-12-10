@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <% Vector<Centre> centres = (Vector<Centre>) request.getAttribute("centres"); %>
 <h1 class="page-title">Demander un travail</h1>
-<p class="page-sub">Choisissez un centre, le type de travail et décrivez votre demande. Tarif standard : 0,100 DT par page. Un nouveau travail n'est possible que si vos travaux précédents sont soldés.</p>
+<p class="page-sub">Choisissez un centre, le type de travail et décrivez votre demande. Le prix unitaire sera fixé par l'employé lors de la validation de votre demande. Un nouveau travail n'est possible que si vos travaux précédents sont soldés.</p>
 
 <form method="post" action="<%= chemin %>" class="panel">
     <input type="hidden" name="action" value="demanderTravail">

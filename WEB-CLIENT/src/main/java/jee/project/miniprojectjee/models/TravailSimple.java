@@ -30,4 +30,8 @@ public class TravailSimple extends Travail {
     public double getTarifUnitaire() {
         return tarifUnitaire;
     }
+
+    public void setTarifUnitaire(double tarifUnitaire) {
+        this.tarifUnitaire = tarifUnitaire;
+    }
 }

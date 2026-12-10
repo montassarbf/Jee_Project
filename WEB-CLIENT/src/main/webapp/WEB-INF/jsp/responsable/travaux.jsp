@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <% Vector<Travail> travaux = (Vector<Travail>) request.getAttribute("travaux"); %>
 <h1 class="page-title">Travaux du centre <%= Util.esc(((Responsable) user).getCentre().getNom()) %></h1>
-<p class="page-sub">Validez les travaux enregistrés par vos employés : un travail doit être validé avant de démarrer.</p>
+<p class="page-sub">Suivez les travaux du centre. La validation est faite par les employés.</p>
 
 <div class="table-wrap">
     <% if (travaux.isEmpty()) { %><div class="empty">Aucun travail enregistré.</div><% } else { %>
@@ -22,14 +22,6 @@
             <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>
             <td class="actions">
                 <a class="btn-sm ghost" href="<%= chemin %>?page=detail&id=<%= t.getId() %>">Détails</a>
-                <% if (!t.estValide() && t.getStatut() != StatutTravail.ANNULE) { %>
-                <form method="post" action="<%= chemin %>">
-                    <input type="hidden" name="action" value="validerTravail">
-                    <input type="hidden" name="travailId" value="<%= t.getId() %>">
-                    <input type="hidden" name="retour" value="travaux">
-                    <button type="submit" class="btn-sm">Valider</button>
-                </form>
-                <% } %>
             </td>
         </tr>
         <% } %>

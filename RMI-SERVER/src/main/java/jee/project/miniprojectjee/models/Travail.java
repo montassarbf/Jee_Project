@@ -75,7 +75,7 @@ public abstract class Travail implements Serializable {
         return statut != StatutTravail.TERMINE && statut != StatutTravail.ANNULE;
     }
 
-    public void valider(Responsable resp) throws MetierException {
+    public void valider(Employe employe) throws MetierException {
         if (statut == StatutTravail.ANNULE) {
             throw new MetierException("Un travail annulé ne peut pas être validé.");
         }
@@ -87,7 +87,7 @@ public abstract class Travail implements Serializable {
 
     public void demarrerTraitement() throws MetierException {
         if (dateValidation == null) {
-            throw new MetierException("Le travail doit d'abord être validé par le responsable.");
+            throw new MetierException("Le travail doit d'abord être validé par l'employé.");
         }
         if (statut != StatutTravail.EN_ATTENTE && statut != StatutTravail.PARTIELLEMENT_PAYE) {
             throw new MetierException("Ce travail ne peut pas être démarré (statut : " + statut.getLabel() + ").");
