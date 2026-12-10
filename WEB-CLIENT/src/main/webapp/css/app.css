@@ -73,6 +73,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .b-partiel { background: #fff1dd; color: #c27a0a; }
 .b-paye { background: #e3f6e8; color: #1f8a3f; }
 .b-termine { background: #e8e3ff; color: var(--purple-dark); }
+.b-livre { background: #d9f3ff; color: #0b6e99; }
 .b-annule { background: #fdecec; color: var(--danger); }
 .b-urgent { background: #fdecec; color: var(--danger); }
 .b-normal { background: #eef0f6; color: #6b6f86; }

@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <% boolean agirLignes = false; %>
 <h1 class="page-title">Travail <%= Util.esc(travail.getReference()) %></h1>
-<p class="page-sub"><a class="ref" href="<%= chemin %>?page=travaux">← Retour aux travaux</a></p>
+<p class="page-sub"><a class="ref" href="<%= chemin %>/travaux">← Retour aux travaux</a></p>
 
 <%@ include file="/WEB-INF/jsp/_travail_info.jsp" %>
 <%@ include file="/WEB-INF/jsp/_travail_lignes.jsp" %>

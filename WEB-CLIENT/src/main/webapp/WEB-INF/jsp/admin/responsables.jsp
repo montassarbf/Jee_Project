@@ -56,7 +56,8 @@
             <td><%= Util.esc(r.getTelephone()) %></td>
             <td><%= Util.esc(r.getCentre().getNom()) %></td>
             <td><%= Util.date(r.getDateNomination()) %></td>
-            <td>
+            <td class="actions">
+                <a class="btn-sm ghost" href="<%= chemin %>/comptes?edit=<%= r.getId() %>&retourPage=responsables">Modifier</a>
                 <form method="post" action="<%= chemin %>" onsubmit="return confirm('Supprimer ce responsable ?');">
                     <input type="hidden" name="action" value="supprimerResponsable">
                     <input type="hidden" name="id" value="<%= r.getId() %>">

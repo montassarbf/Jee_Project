@@ -4,11 +4,24 @@
     boolean agirLignes = true;
     boolean peutDemarrer = travail.estValide()
             && (travail.getStatut() == StatutTravail.EN_ATTENTE || travail.getStatut() == StatutTravail.PARTIELLEMENT_PAYE);
-    boolean peutPayer = travail.getStatut() != StatutTravail.TERMINE && travail.getStatut() != StatutTravail.ANNULE
+    boolean peutPayer = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE
             && travail.getMontantTot() > 0; // pas de paiement tant que le prix n'est pas fixé
+    boolean peutLivrer = travail.getStatut() == StatutTravail.TERMINE;
+    boolean peutAnnuler = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE;
 %>
 <h1 class="page-title">Travail <%= Util.esc(travail.getReference()) %></h1>
-<p class="page-sub"><a class="ref" href="<%= chemin %>?page=travaux">← Retour aux travaux</a></p>
+<p class="page-sub"><a class="ref" href="<%= chemin %>/travaux">← Retour aux travaux</a></p>
+
+<% if (peutLivrer) { %>
+<div class="panel" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <span>Le travail est entièrement payé : vous pouvez le remettre au client.</span>
+    <form method="post" action="<%= chemin %>">
+        <input type="hidden" name="action" value="livrerTravail">
+        <input type="hidden" name="travailId" value="<%= travail.getId() %>">
+        <button type="submit" class="btn-primary">Marquer comme livré</button>
+    </form>
+</div>
+<% } %>
 
 <% if (peutDemarrer) { %>
 <form method="post" action="<%= chemin %>" style="margin-bottom:18px">
@@ -75,4 +88,13 @@
 <% } %>
 
 <%@ include file="/WEB-INF/jsp/_travail_paiements.jsp" %>
+
+<% if (peutAnnuler) { %>
+<form method="post" action="<%= chemin %>" style="margin-top:22px"
+      onsubmit="return confirm('Annuler ce travail ?<%= travail.getMontantPaye() > 0 ? " Les paiements déjà reçus seront remboursés au client." : "" %>');">
+    <input type="hidden" name="action" value="annulerTravail">
+    <input type="hidden" name="travailId" value="<%= travail.getId() %>">
+    <button type="submit" class="btn-sm danger">Annuler ce travail</button>
+</form>
+<% } %>
 <%@ include file="/WEB-INF/jsp/_footer.jsp" %>

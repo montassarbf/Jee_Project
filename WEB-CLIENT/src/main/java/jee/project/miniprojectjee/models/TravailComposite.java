@@ -52,8 +52,8 @@ public class TravailComposite extends Travail {
         if (ligne == null) {
             throw new MetierException("Ligne introuvable.");
         }
-        if (Outils.arrondir(paiement.getMontant()) > ligne.getSoldeRestant()) {
-            throw new MetierException("Le montant dépasse le solde de la ligne (" + Outils.dt(ligne.getSoldeRestant()) + ").");
+        if (arrondir(paiement.getMontant()) > ligne.getSoldeRestant()) {
+            throw new MetierException("Le montant dépasse le solde de la ligne (" + String.format(java.util.Locale.FRANCE, "%.3f DT", ligne.getSoldeRestant()) + ").");
         }
     }
 

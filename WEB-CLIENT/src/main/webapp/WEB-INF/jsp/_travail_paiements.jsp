@@ -12,7 +12,7 @@
             <td><%= p.getReference() %></td>
             <td><%= Util.date(p.getDate()) %></td>
             <td><%= p.getNumeroLigne() == 0 ? "Ensemble du travail" : "Ligne " + p.getNumeroLigne() %></td>
-            <td><%= p.getMode().getLabel() %></td>
+            <td><%= p.estRemboursement() ? "Remboursement" : p.getMode().getLabel() %></td>
             <td class="num"><%= Util.dt(p.getMontant()) %></td>
         </tr>
         <% } %>

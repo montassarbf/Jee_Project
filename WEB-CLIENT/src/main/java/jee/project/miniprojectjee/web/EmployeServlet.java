@@ -15,7 +15,7 @@ import jee.project.miniprojectjee.models.Utilisateur;
 import jee.project.miniprojectjee.services.IPhotocopie;
 
 // Employé : enregistre les travaux, suit leur exécution et enregistre les paiements
-@WebServlet("/employe")
+@WebServlet("/employe/*")
 public class EmployeServlet extends BaseServlet {
 
     private static final long serialVersionUID = 1L;
@@ -65,14 +65,20 @@ public class EmployeServlet extends BaseServlet {
 
         if ("creerTravail".equals(action)) {
             Travail t;
+            req.setAttribute("retour", "nouveau"); // en cas d'erreur on reste sur le formulaire
+            double prepaiement = decimalFacultatif(req, "prepaiement"); // facultatif
+            String modePrepaiement = texte(req, "modePrepaiement");
             if ("COMPOSITE".equals(texte(req, "type"))) {
                 t = service.creerTravailComposite(employeId, entierLong(req, "clientId"), texte(req, "description"),
-                        lireLignes(req));
+                        lireLignes(req), prepaiement, modePrepaiement);
             } else {
                 t = service.creerTravailSimple(employeId, entierLong(req, "clientId"), texte(req, "description"),
-                        entier(req, "quantite"), decimal(req, "tarif"));
+                        entier(req, "quantite"), decimal(req, "tarif"), prepaiement, modePrepaiement);
             }
             req.setAttribute("retour", "detail&id=" + t.getId());
+            if (prepaiement > 0) {
+                return "Travail " + t.getReference() + " enregistré avec un prépaiement de " + Util.dt(prepaiement) + ".";
+            }
             return "Travail " + t.getReference() + " enregistré.";
         }
         if ("creerClient".equals(action)) {
@@ -85,6 +91,21 @@ public class EmployeServlet extends BaseServlet {
             service.validerTravail(travailId, employeId, lireTarifs(req));
             req.setAttribute("retour", retourDetail);
             return "Travail validé.";
+        }
+        if ("livrerTravail".equals(action)) {
+            service.livrerTravail(travailId, employeId);
+            req.setAttribute("retour", retourDetail);
+            return "Travail livré au client.";
+        }
+        if ("annulerTravail".equals(action)) {
+            Travail t = service.getTravail(travailId);
+            double paye = t.getMontantPaye();
+            service.annulerTravailParEmploye(travailId, employeId);
+            req.setAttribute("retour", retourDetail);
+            if (paye > 0) {
+                return "Travail annulé. Un remboursement de " + Util.dt(paye) + " a été enregistré dans la caisse.";
+            }
+            return "Travail annulé.";
         }
         if ("demarrerTravail".equals(action)) {
             service.demarrerTravail(travailId, employeId);

@@ -30,11 +30,11 @@ public class LigneTravail implements Serializable {
     }
 
     public double getTarifApplique() {
-        return Outils.arrondir(choisirStrategie().calculerTarifApplique(tarifUnitaire));
+        return arrondir(choisirStrategie().calculerTarifApplique(tarifUnitaire));
     }
 
     public double calculerMontantTot() {
-        return Outils.arrondir(quantite * choisirStrategie().calculerTarifApplique(tarifUnitaire));
+        return arrondir(quantite * choisirStrategie().calculerTarifApplique(tarifUnitaire));
     }
 
     public double getMontantTot() {
@@ -42,7 +42,7 @@ public class LigneTravail implements Serializable {
     }
 
     public double getSoldeRestant() {
-        return Outils.arrondir(getMontantTot() - montantPaye);
+        return arrondir(getMontantTot() - montantPaye);
     }
 
     public void demarrerTraitement() throws MetierException {
@@ -53,7 +53,7 @@ public class LigneTravail implements Serializable {
     }
 
     public void ajouterPaiement(double montant) {
-        montantPaye = Outils.arrondir(montantPaye + montant);
+        montantPaye = arrondir(montantPaye + montant);
         if (getSoldeRestant() <= 0) {
             statut = StatutTravail.ENTIEREMENT_PAYE;
         } else if (statut == StatutTravail.EN_ATTENTE) {
@@ -100,5 +100,10 @@ public class LigneTravail implements Serializable {
 
     public double getMontantPaye() {
         return montantPaye;
+    }
+
+    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
+    private static double arrondir(double valeur) {
+        return Math.round(valeur * 1000.0) / 1000.0;
     }
 }

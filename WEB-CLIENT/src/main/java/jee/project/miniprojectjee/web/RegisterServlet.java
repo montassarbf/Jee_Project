@@ -34,8 +34,8 @@ public class RegisterServlet extends HttpServlet {
         String confirmPassword = valeur(request.getParameter("confirmPassword"));
 
         if (!password.equals(confirmPassword)) {
-            request.setAttribute("error", "Les mots de passe ne correspondent pas.");
-            request.getRequestDispatcher("/register.jsp").forward(request, response);
+            request.getSession(true).setAttribute("error", "Les mots de passe ne correspondent pas.");
+            response.sendRedirect(request.getContextPath() + "/register.jsp");
             return;
         }
 
@@ -50,16 +50,15 @@ public class RegisterServlet extends HttpServlet {
 
         try {
             RmiClient.getService().inscrireClient(nom, prenom, email, "", password);
-            request.setAttribute("success", "Compte créé. Vous pouvez maintenant vous connecter.");
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
+            request.getSession(true).setAttribute("success", "Compte créé. Vous pouvez maintenant vous connecter.");
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
         } catch (MetierException e) {
-            request.setAttribute("error", e.getMessage());
-            request.getRequestDispatcher("/register.jsp").forward(request, response);
+            request.getSession(true).setAttribute("error", e.getMessage());
+            response.sendRedirect(request.getContextPath() + "/register.jsp");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur RMI", e);
-            request.setAttribute("error",
-                    "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
-            request.getRequestDispatcher("/register.jsp").forward(request, response);
+            request.getSession(true).setAttribute("error", "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
+            response.sendRedirect(request.getContextPath() + "/register.jsp");
         }
     }
 

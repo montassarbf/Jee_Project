@@ -1,7 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%
-    String error = (String) request.getAttribute("error");
-    String success = (String) request.getAttribute("success");
+    // messages envoyés par les servlets (affichés une seule fois, l'URL reste /login.jsp)
+    String error = (String) session.getAttribute("error");
+    String success = (String) session.getAttribute("success");
+    session.removeAttribute("error");
+    session.removeAttribute("success");
 %>
 <!DOCTYPE html>
 <html lang="fr">

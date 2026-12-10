@@ -6,6 +6,7 @@ public enum StatutTravail {
     PARTIELLEMENT_PAYE("Partiellement payé"),
     ENTIEREMENT_PAYE("Entièrement payé"),
     TERMINE("Terminé"),
+    LIVRE("Livré"),
     ANNULE("Annulé");
 
     private final String label;

@@ -4,18 +4,31 @@
     CaisseJournaliere caisse = (CaisseJournaliere) request.getAttribute("caisse");
     String jour = (String) request.getAttribute("jour");
     Vector<Travail> travaux = (Vector<Travail>) request.getAttribute("travaux");
+    Vector<Paiement> paiements = (Vector<Paiement>) request.getAttribute("paiements");
+    String du = (String) request.getAttribute("du");
+    String au = (String) request.getAttribute("au");
+    String modeFiltre = (String) request.getAttribute("mode");
+    String q = (String) request.getAttribute("q");
     double resteTotal = 0;
     for (Travail t : travaux) {
         if (t.getStatut() != StatutTravail.ANNULE) {
             resteTotal += t.getSoldeRestant();
         }
     }
+    double totalFiltre = 0;
+    for (Paiement p : paiements) {
+        totalFiltre += p.getMontant();
+    }
+    // lien de téléchargement : mêmes filtres que ceux affichés
+    String lienCsv = chemin + "/caisse?format=csv&du=" + java.net.URLEncoder.encode(du, "UTF-8")
+            + "&au=" + java.net.URLEncoder.encode(au, "UTF-8")
+            + "&mode=" + java.net.URLEncoder.encode(modeFiltre, "UTF-8")
+            + "&q=" + java.net.URLEncoder.encode(q, "UTF-8");
 %>
 <h1 class="page-title">Caisse journalière</h1>
 <p class="page-sub">Total des paiements reçus par le centre pour la journée choisie.</p>
 
-<form method="get" action="<%= chemin %>" class="inline-form" style="margin-bottom:22px">
-    <input type="hidden" name="page" value="caisse">
+<form method="get" action="<%= chemin %>/caisse" class="inline-form" style="margin-bottom:22px">
     <div class="field sm"><label>Date</label><input type="date" name="jour" value="<%= Util.esc(jour) %>" required></div>
     <button type="submit" class="btn-sm">Afficher</button>
 </form>
@@ -53,12 +66,56 @@
             <td><%= Util.date(p.getDate()) %></td>
             <td><%= Util.esc(p.getReferenceTravail()) %></td>
             <td><%= p.getNumeroLigne() == 0 ? "Ensemble du travail" : "Ligne " + p.getNumeroLigne() %></td>
-            <td><%= p.getMode().getLabel() %></td>
+            <td><%= p.estRemboursement() ? "Remboursement" : p.getMode().getLabel() %></td>
             <td class="num"><%= Util.dt(p.getMontant()) %></td>
         </tr>
         <% } %>
         </tbody>
         <tfoot><tr><td colspan="5">Total de la journée</td><td class="num"><%= Util.dt(caisse.getTotalEncaisse()) %></td></tr></tfoot>
+    </table>
+    <% } %>
+</div>
+
+<h2 class="section-title">Historique des paiements</h2>
+<form method="get" action="<%= chemin %>/caisse" class="panel">
+    <input type="hidden" name="jour" value="<%= Util.esc(jour) %>">
+    <div class="form-grid">
+        <div class="field sm"><label>Du</label><input type="date" name="du" value="<%= Util.esc(du) %>"></div>
+        <div class="field sm"><label>Au</label><input type="date" name="au" value="<%= Util.esc(au) %>"></div>
+        <div class="field sm"><label>Mode de paiement</label>
+            <select name="mode">
+                <option value="">Tous les modes</option>
+                <% for (ModePaiement m : ModePaiement.values()) { %>
+                <option value="<%= m.name() %>" <%= m.name().equals(modeFiltre) ? "selected" : "" %>><%= m.getLabel() %></option>
+                <% } %>
+            </select></div>
+        <div class="field sm"><label>Recherche (travail, client, paiement)</label><input type="text" name="q" value="<%= Util.esc(q) %>" placeholder="Ex : TRV-MON-0010 ou Ahmed"></div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn-sm">Filtrer</button>
+        <a class="btn-sm ghost" href="<%= chemin %>/caisse?jour=<%= Util.esc(jour) %>">Réinitialiser</a>
+        <a class="btn-sm cyan" href="<%= lienCsv %>">Télécharger (CSV)</a>
+    </div>
+</form>
+
+<div class="table-wrap">
+    <% if (paiements.isEmpty()) { %><div class="empty">Aucun paiement ne correspond à ces filtres.</div><% } else { %>
+    <table class="table">
+        <thead><tr><th>Paiement</th><th>Date</th><th>Travail</th><th>Client</th><th>Appliqué à</th><th>Mode</th><th class="num">Montant</th></tr></thead>
+        <tbody>
+        <% for (Paiement p : paiements) { %>
+        <tr>
+            <td><%= p.getReference() %></td>
+            <td><%= Util.date(p.getDate()) %></td>
+            <td><%= Util.esc(p.getReferenceTravail()) %></td>
+            <td><%= Util.esc(p.getNomClient()) %></td>
+            <td><%= p.getNumeroLigne() == 0 ? "Ensemble du travail" : "Ligne " + p.getNumeroLigne() %></td>
+            <td><%= p.estRemboursement() ? "Remboursement" : p.getMode().getLabel() %></td>
+            <td class="num"><%= Util.dt(p.getMontant()) %></td>
+        </tr>
+        <% } %>
+        </tbody>
+        <tfoot><tr><td colspan="6"><%= paiements.size() %> paiement(s) — total</td><td class="num"><%= Util.dt(totalFiltre) %></td></tr></tfoot>
     </table>
     <% } %>
 </div>
@@ -71,7 +128,7 @@
         <tbody>
         <% for (Travail t : travaux) { %>
         <tr>
-            <td><a class="ref" href="<%= chemin %>?page=detail&id=<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
+            <td><a class="ref" href="<%= chemin %>/detail/<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
             <td><%= Util.esc(t.getClient().getNomComplet()) %></td>
             <td><%= Util.badge(t.getStatut()) %></td>
             <td class="num"><%= Util.dt(t.getMontantTot()) %></td>

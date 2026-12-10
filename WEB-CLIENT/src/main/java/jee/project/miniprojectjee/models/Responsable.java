@@ -29,6 +29,10 @@ public class Responsable extends Utilisateur {
         return dateNomination;
     }
 
+    public void setCentre(Centre centre) {
+        this.centre = centre;
+    }
+
     public Centre getCentre() {
         return centre;
     }

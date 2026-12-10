@@ -50,7 +50,7 @@
         </a>
         <nav class="nav">
             <% for (String[] item : menu) { %>
-            <a href="<%= chemin %>?page=<%= item[0] %>"
+            <a href="<%= chemin %>/<%= item[0] %>"
                class="<%= item[0].equals(pageActive) ? "active" : "" %>"><%= item[1] %></a>
             <% } %>
         </nav>

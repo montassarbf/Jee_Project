@@ -25,7 +25,7 @@
 
 <div class="table-wrap">
     <% if (travaux.isEmpty()) { %>
-    <div class="empty">Vous n'avez encore aucun travail. <a class="ref" href="<%= chemin %>?page=demande">Demander un travail</a></div>
+    <div class="empty">Vous n'avez encore aucun travail. <a class="ref" href="<%= chemin %>/demande">Demander un travail</a></div>
     <% } else { %>
     <table class="table">
         <thead><tr><th>Référence</th><th>Description</th><th>Centre</th><th>État</th>
@@ -33,7 +33,7 @@
         <tbody>
         <% for (Travail t : travaux) { %>
         <tr>
-            <td><a class="ref" href="<%= chemin %>?page=detail&id=<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
+            <td><a class="ref" href="<%= chemin %>/detail/<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
             <td><%= Util.esc(t.getDescription()) %></td>
             <td><%= Util.esc(t.getCentre().getNom()) %></td>
             <td><%= Util.badge(t.getStatut()) %></td>
@@ -41,7 +41,7 @@
             <td class="num"><%= Util.dt(t.getMontantPaye()) %></td>
             <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>
             <td class="actions">
-                <a class="btn-sm ghost" href="<%= chemin %>?page=detail&id=<%= t.getId() %>">Détails</a>
+                <a class="btn-sm ghost" href="<%= chemin %>/detail/<%= t.getId() %>">Détails</a>
                 <% if (t.getStatut() == StatutTravail.EN_ATTENTE && t.getMontantPaye() == 0) { %>
                 <form method="post" action="<%= chemin %>" onsubmit="return confirm('Annuler ce travail ?');">
                     <input type="hidden" name="action" value="annulerTravail">

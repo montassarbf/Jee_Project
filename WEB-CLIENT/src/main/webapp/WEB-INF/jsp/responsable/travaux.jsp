@@ -12,7 +12,7 @@
         <tbody>
         <% for (Travail t : travaux) { %>
         <tr>
-            <td><a class="ref" href="<%= chemin %>?page=detail&id=<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
+            <td><a class="ref" href="<%= chemin %>/detail/<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
             <td><%= Util.esc(t.getClient().getNomComplet()) %></td>
             <td><%= t.getType().equals("COMPOSITE") ? "Composite" : "Simple" %></td>
             <td><%= Util.badge(t.getStatut()) %></td>
@@ -21,7 +21,7 @@
             <td class="num"><%= Util.dt(t.getMontantPaye()) %></td>
             <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>
             <td class="actions">
-                <a class="btn-sm ghost" href="<%= chemin %>?page=detail&id=<%= t.getId() %>">Détails</a>
+                <a class="btn-sm ghost" href="<%= chemin %>/detail/<%= t.getId() %>">Détails</a>
             </td>
         </tr>
         <% } %>

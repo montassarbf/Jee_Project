@@ -6,7 +6,7 @@
         <h1 class="page-title">Travaux du centre <%= Util.esc(((Employe) user).getCentre().getNom()) %></h1>
         <p class="page-sub">Suivez l'exécution des travaux et enregistrez les paiements.</p>
     </div>
-    <a class="btn-primary" style="text-decoration:none" href="<%= chemin %>?page=nouveau">+ Nouveau travail</a>
+    <a class="btn-primary" style="text-decoration:none" href="<%= chemin %>/nouveau">+ Nouveau travail</a>
 </div>
 
 <div class="table-wrap">
@@ -17,7 +17,7 @@
         <tbody>
         <% for (Travail t : travaux) { %>
         <tr>
-            <td><a class="ref" href="<%= chemin %>?page=detail&id=<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
+            <td><a class="ref" href="<%= chemin %>/detail/<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
             <td><%= Util.esc(t.getClient().getNomComplet()) %></td>
             <td><%= Util.esc(t.getDescription()) %></td>
             <td><%= t.getType().equals("COMPOSITE") ? "Composite" : "Simple" %></td>
@@ -26,7 +26,7 @@
             <td class="num"><%= Util.dt(t.getMontantTot()) %></td>
             <td class="num"><%= Util.dt(t.getMontantPaye()) %></td>
             <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>
-            <td><a class="btn-sm ghost" href="<%= chemin %>?page=detail&id=<%= t.getId() %>">Ouvrir</a></td>
+            <td><a class="btn-sm ghost" href="<%= chemin %>/detail/<%= t.getId() %>">Ouvrir</a></td>
         </tr>
         <% } %>
         </tbody>

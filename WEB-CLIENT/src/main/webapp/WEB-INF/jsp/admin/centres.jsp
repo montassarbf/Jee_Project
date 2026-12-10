@@ -35,7 +35,7 @@
         </div>
         <div class="form-actions">
             <button type="submit" class="btn-primary">Enregistrer</button>
-            <a class="btn-sm ghost" href="<%= chemin %>?page=centres">Annuler</a>
+            <a class="btn-sm ghost" href="<%= chemin %>/centres">Annuler</a>
         </div>
     </form>
     <% } %>
@@ -55,7 +55,7 @@
             <td><%= Util.esc(c.getTelephone()) %></td>
             <td><span class="badge <%= c.isActif() ? "b-actif" : "b-inactif" %>"><%= c.isActif() ? "Actif" : "Fermé" %></span></td>
             <td class="actions">
-                <a class="btn-sm ghost" href="<%= chemin %>?page=centres&edit=<%= c.getId() %>">Modifier</a>
+                <a class="btn-sm ghost" href="<%= chemin %>/centres?edit=<%= c.getId() %>">Modifier</a>
                 <form method="post" action="<%= chemin %>" onsubmit="return confirm('Supprimer ce centre ?');">
                     <input type="hidden" name="action" value="supprimerCentre">
                     <input type="hidden" name="id" value="<%= c.getId() %>">

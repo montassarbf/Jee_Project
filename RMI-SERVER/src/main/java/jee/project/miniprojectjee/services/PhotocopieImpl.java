@@ -14,7 +14,6 @@ import jee.project.miniprojectjee.models.Employe;
 import jee.project.miniprojectjee.models.LigneTravail;
 import jee.project.miniprojectjee.models.MetierException;
 import jee.project.miniprojectjee.models.ModePaiement;
-import jee.project.miniprojectjee.models.Outils;
 import jee.project.miniprojectjee.models.Paiement;
 import jee.project.miniprojectjee.models.Priorite;
 import jee.project.miniprojectjee.models.RapportCentre;
@@ -73,12 +72,12 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             Vector<LigneTravail> lignes = new Vector<LigneTravail>();
             lignes.add(new LigneTravail("Impression A4 recto - 100 pages", 100, 0.100, Priorite.NORMALE));
             lignes.add(new LigneTravail("Reliure du mémoire", 1, 5.000, Priorite.URGENTE));
-            Travail t1 = creerTravailComposite(karim.getId(), ahmed.getId(), "Mémoire de fin d'études", lignes);
+            Travail t1 = creerTravailComposite(karim.getId(), ahmed.getId(), "Mémoire de fin d'études", lignes, 0, "ESPECES");
             validerTravail(t1.getId(), karim.getId(), new Vector<Double>());
             enregistrerPaiement(t1.getId(), karim.getId(), 0, 5.000, "ESPECES");
 
             // Travail simple entièrement payé -> terminé, score de fidélité mis à jour
-            Travail t2 = creerTravailSimple(karim.getId(), sarra.getId(), "Photocopie de cours", 50, 0.100);
+            Travail t2 = creerTravailSimple(karim.getId(), sarra.getId(), "Photocopie de cours", 50, 0.100, 0, "ESPECES");
             validerTravail(t2.getId(), karim.getId(), new Vector<Double>());
             enregistrerPaiement(t2.getId(), karim.getId(), 0, 5.000, "ESPECES");
         } catch (Exception e) {
@@ -140,13 +139,27 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return (Responsable) u;
     }
 
-    private boolean emailExiste(String email) {
+    // Vérifie le format de l'e-mail et qu'il n'est pas déjà utilisé (idIgnore = compte en cours de modification)
+    // Retourne l'e-mail nettoyé (minuscules)
+    private String verifierEmail(String email, long idIgnore) throws MetierException {
+        if (vide(email)) {
+            throw new MetierException("L'adresse e-mail est obligatoire.");
+        }
+        String mail = email.trim().toLowerCase();
+        if (!mail.matches("^[a-z0-9._%+-]+@[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}$")) {
+            throw new MetierException("Adresse e-mail invalide (exemple : prenom.nom@exemple.com).");
+        }
         for (Utilisateur u : utilisateurs) {
-            if (u.getEmail().equals(email)) {
-                return true;
+            if (u.getEmail().equals(mail) && u.getId() != idIgnore) {
+                throw new MetierException("Cette adresse e-mail est déjà utilisée.");
             }
         }
-        return false;
+        return mail;
+    }
+
+    // Date -> "yyyy-MM-dd"
+    private String jour(Date date) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(date);
     }
 
     private boolean vide(String s) {
@@ -155,18 +168,12 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
 
     // Vérifie les champs communs à tous les comptes et retourne l'e-mail nettoyé
     private String verifierCompte(String nom, String prenom, String email, String mdp) throws MetierException {
-        if (vide(nom) || vide(prenom) || vide(email)) {
-            throw new MetierException("Le nom, le prénom et l'e-mail sont obligatoires.");
+        if (vide(nom) || vide(prenom)) {
+            throw new MetierException("Le nom et le prénom sont obligatoires.");
         }
-        String mail = email.trim().toLowerCase();
-        if (!mail.contains("@")) {
-            throw new MetierException("Adresse e-mail invalide.");
-        }
+        String mail = verifierEmail(email, 0);
         if (mdp == null || mdp.length() < 6) {
             throw new MetierException("Le mot de passe doit contenir au moins 6 caractères.");
-        }
-        if (emailExiste(mail)) {
-            throw new MetierException("Cette adresse e-mail est déjà utilisée.");
         }
         return mail;
     }
@@ -303,11 +310,53 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         u.setActif(!u.isActif());
     }
 
+    public void modifierCompte(long utilisateurId, String nom, String prenom, String email, String telephone,
+            String mdp, long centreId) throws RemoteException, MetierException {
+        Utilisateur u = trouverUtilisateur(utilisateurId);
+        if (vide(nom) || vide(prenom)) {
+            throw new MetierException("Le nom et le prénom sont obligatoires.");
+        }
+        String mail = verifierEmail(email, utilisateurId);
+        boolean nouveauMdp = mdp != null && !mdp.isEmpty();
+        if (nouveauMdp && mdp.length() < 6) {
+            throw new MetierException("Le mot de passe doit contenir au moins 6 caractères.");
+        }
+
+        // changement de centre (responsable ou employé seulement) : on contrôle avant de modifier
+        Centre nouveauCentre = null;
+        if (centreId > 0 && (u instanceof Responsable || u instanceof Employe)) {
+            nouveauCentre = trouverCentre(centreId);
+            if (u instanceof Responsable) {
+                for (Responsable r : listerResponsables()) {
+                    if (r.getId() != u.getId() && r.getCentre().getId() == centreId) {
+                        throw new MetierException("Ce centre a déjà un responsable.");
+                    }
+                }
+            }
+        }
+
+        u.setNom(nom.trim());
+        u.setPrenom(prenom.trim());
+        u.setEmail(mail);
+        u.setTelephone(telephone);
+        if (nouveauMdp) {
+            u.setMdp(mdp);
+        }
+        if (nouveauCentre != null) {
+            if (u instanceof Responsable) {
+                ((Responsable) u).setCentre(nouveauCentre);
+            } else {
+                ((Employe) u).setCentre(nouveauCentre);
+            }
+        }
+    }
+
     public Vector<RapportCentre> rapportGlobal() throws RemoteException {
         Vector<RapportCentre> rapport = new Vector<RapportCentre>();
         for (Centre c : centres) {
             int nb = 0;
             int termines = 0;
+            int livres = 0;
             double facture = 0;
             double encaisse = 0;
             for (Travail t : travaux) {
@@ -316,11 +365,14 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
                     if (t.estTermine()) {
                         termines++;
                     }
+                    if (t.getStatut() == StatutTravail.LIVRE) {
+                        livres++;
+                    }
                     facture = facture + t.getMontantTot();
                     encaisse = encaisse + t.getMontantPaye();
                 }
             }
-            rapport.add(new RapportCentre(c, nb, termines, facture, encaisse));
+            rapport.add(new RapportCentre(c, nb, termines, livres, facture, encaisse));
         }
         return rapport;
     }
@@ -373,7 +425,7 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
     private CaisseJournaliere trouverCaisse(Centre centre, String jour) throws MetierException {
         CaisseJournaliere caisse = null;
         for (CaisseJournaliere c : caisses) {
-            if (c.getCentre().getId() == centre.getId() && Outils.jour(c.getDate()).equals(jour)) {
+            if (c.getCentre().getId() == centre.getId() && jour(c.getDate()).equals(jour)) {
                 caisse = c;
             }
         }
@@ -395,7 +447,7 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
                 continue;
             }
             for (Paiement p : t.getPaiements()) {
-                if (Outils.jour(p.getDate()).equals(jour)) {
+                if (jour(p.getDate()).equals(jour)) {
                     duJour.add(p);
                     if (t.estTermine()) {
                         totalTermines = totalTermines + p.getMontant();
@@ -434,7 +486,8 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
     }
 
     public Travail creerTravailSimple(long employeId, long clientId, String description, int quantite,
-            double tarifUnitaire) throws RemoteException, MetierException {
+            double tarifUnitaire, double prepaiement, String modePrepaiement)
+            throws RemoteException, MetierException {
         Employe employe = trouverEmploye(employeId);
         Client client = trouverClient(clientId);
         if (vide(description)) {
@@ -448,12 +501,14 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         long id = nouvelId();
         Travail t = new TravailSimple(id, genererReference(employe.getCentre(), id), description.trim(), client,
                 employe.getCentre(), employe, quantite, tarifUnitaire);
+        enregistrerPrepaiement(t, prepaiement, modePrepaiement);
         travaux.add(t);
         return t;
     }
 
     public Travail creerTravailComposite(long employeId, long clientId, String description,
-            Vector<LigneTravail> lignes) throws RemoteException, MetierException {
+            Vector<LigneTravail> lignes, double prepaiement, String modePrepaiement)
+            throws RemoteException, MetierException {
         Employe employe = trouverEmploye(employeId);
         Client client = trouverClient(clientId);
         if (vide(description)) {
@@ -475,8 +530,37 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         for (LigneTravail l : lignes) {
             t.ajouterLigne(l);
         }
+        enregistrerPrepaiement(t, prepaiement, modePrepaiement);
         travaux.add(t);
         return t;
+    }
+
+    // Prépaiement optionnel à la création (fait avant d'ajouter le travail : s'il est refusé, rien n'est créé)
+    private void enregistrerPrepaiement(Travail t, double montant, String mode) throws MetierException {
+        if (montant < 0) {
+            throw new MetierException("Le prépaiement ne peut pas être négatif.");
+        }
+        if (montant > 0) {
+            appliquerPaiement(t, 0, montant, mode);
+        }
+    }
+
+    // Enregistre un paiement sur un travail et met à jour le score de fidélité si le travail devient terminé
+    private void appliquerPaiement(Travail t, int numeroLigne, double montant, String mode)
+            throws MetierException {
+        ModePaiement modePaiement;
+        try {
+            modePaiement = ModePaiement.valueOf(mode);
+        } catch (Exception e) {
+            throw new MetierException("Mode de paiement invalide.");
+        }
+        boolean etaitTermine = t.estTermine();
+        double montantArrondi = Math.round(montant * 1000.0) / 1000.0;
+        t.enregistrerPaiement(new Paiement(nouvelId(), t.getReference(), t.getClient().getNomComplet(), numeroLigne,
+                montantArrondi, modePaiement));
+        if (!etaitTermine && t.estTermine()) {
+            t.getClient().getCompte().crediter(t);
+        }
     }
 
     // Vérifie que l'employé travaille dans le centre du travail
@@ -559,23 +643,22 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
     public Travail enregistrerPaiement(long travailId, long employeId, int numeroLigne, double montant,
             String mode) throws RemoteException, MetierException {
         Travail t = trouverTravailDeEmploye(travailId, employeId);
-        ModePaiement modePaiement;
-        try {
-            modePaiement = ModePaiement.valueOf(mode);
-        } catch (Exception e) {
-            throw new MetierException("Mode de paiement invalide.");
-        }
-
-        boolean etaitTermine = t.estTermine();
-        Paiement p = new Paiement(nouvelId(), t.getReference(), numeroLigne, Outils.arrondir(montant),
-                modePaiement);
-        t.enregistrerPaiement(p);
-
-        // Paiement complet : le travail est terminé et le score de fidélité est mis à jour
-        if (!etaitTermine && t.estTermine()) {
-            t.getClient().getCompte().crediter(t);
-        }
+        appliquerPaiement(t, numeroLigne, montant, mode);
         return t;
+    }
+
+    public void livrerTravail(long travailId, long employeId) throws RemoteException, MetierException {
+        trouverTravailDeEmploye(travailId, employeId).livrer();
+    }
+
+    public void annulerTravailParEmploye(long travailId, long employeId) throws RemoteException, MetierException {
+        Travail t = trouverTravailDeEmploye(travailId, employeId);
+        Paiement remboursement = null;
+        if (t.getMontantPaye() > 0) {
+            remboursement = new Paiement(nouvelId(), t.getReference(), t.getClient().getNomComplet(), 0,
+                    -t.getMontantPaye(), ModePaiement.ESPECES);
+        }
+        t.annulerParEmploye(remboursement);
     }
 
     // =====================================================================

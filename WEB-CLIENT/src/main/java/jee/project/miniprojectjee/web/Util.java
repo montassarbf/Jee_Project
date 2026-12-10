@@ -1,8 +1,9 @@
 package jee.project.miniprojectjee.web;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
-import jee.project.miniprojectjee.models.Outils;
 import jee.project.miniprojectjee.models.StatutTravail;
 
 // Méthodes d'affichage utilisées par les pages JSP
@@ -19,11 +20,20 @@ public class Util {
 
     // 12.5 -> "12,500 DT"
     public static String dt(double montant) {
-        return Outils.dt(montant);
+        return String.format(Locale.FRANCE, "%.3f DT", montant);
     }
 
+    // Date -> "dd/MM/yyyy HH:mm"
     public static String date(Date date) {
-        return Outils.dateHeure(date);
+        if (date == null) {
+            return "-";
+        }
+        return new SimpleDateFormat("dd/MM/yyyy HH:mm").format(date);
+    }
+
+    // Date -> "yyyy-MM-dd" (format des champs <input type="date">)
+    public static String jour(Date date) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(date);
     }
 
     public static String roleLabel(String role) {
@@ -56,6 +66,9 @@ public class Util {
             break;
         case TERMINE:
             css = "b-termine";
+            break;
+        case LIVRE:
+            css = "b-livre";
             break;
         default:
             css = "b-annule";

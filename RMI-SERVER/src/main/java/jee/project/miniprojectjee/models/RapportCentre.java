@@ -10,15 +10,18 @@ public class RapportCentre implements Serializable {
     private Centre centre;
     private int nbTravaux;
     private int nbTermines;
+    private int nbLivres;
     private double totalFacture;
     private double totalEncaisse;
 
-    public RapportCentre(Centre centre, int nbTravaux, int nbTermines, double totalFacture, double totalEncaisse) {
+    public RapportCentre(Centre centre, int nbTravaux, int nbTermines, int nbLivres, double totalFacture,
+            double totalEncaisse) {
         this.centre = centre;
         this.nbTravaux = nbTravaux;
         this.nbTermines = nbTermines;
-        this.totalFacture = Outils.arrondir(totalFacture);
-        this.totalEncaisse = Outils.arrondir(totalEncaisse);
+        this.nbLivres = nbLivres;
+        this.totalFacture = arrondir(totalFacture);
+        this.totalEncaisse = arrondir(totalEncaisse);
     }
 
     public Centre getCentre() {
@@ -33,6 +36,10 @@ public class RapportCentre implements Serializable {
         return nbTermines;
     }
 
+    public int getNbLivres() {
+        return nbLivres;
+    }
+
     public double getTotalFacture() {
         return totalFacture;
     }
@@ -42,6 +49,11 @@ public class RapportCentre implements Serializable {
     }
 
     public double getResteAEncaisser() {
-        return Outils.arrondir(totalFacture - totalEncaisse);
+        return arrondir(totalFacture - totalEncaisse);
+    }
+
+    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
+    private static double arrondir(double valeur) {
+        return Math.round(valeur * 1000.0) / 1000.0;
     }
 }

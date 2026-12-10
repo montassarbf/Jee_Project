@@ -41,13 +41,12 @@ public class LoginServlet extends HttpServlet {
             request.getSession(true).setAttribute("user", user);
             response.sendRedirect(request.getContextPath() + "/" + pageAccueil(user.getRole()));
         } catch (MetierException e) {
-            request.setAttribute("error", e.getMessage());
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
+            request.getSession(true).setAttribute("error", e.getMessage());
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur RMI", e);
-            request.setAttribute("error",
-                    "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
+            request.getSession(true).setAttribute("error", "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
         }
     }
 

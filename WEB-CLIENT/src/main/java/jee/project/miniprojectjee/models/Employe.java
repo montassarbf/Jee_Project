@@ -29,6 +29,10 @@ public class Employe extends Utilisateur {
         return dateEmbauche;
     }
 
+    public void setCentre(Centre centre) {
+        this.centre = centre;
+    }
+
     public Centre getCentre() {
         return centre;
     }

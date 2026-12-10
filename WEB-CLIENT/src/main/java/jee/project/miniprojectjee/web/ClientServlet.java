@@ -13,7 +13,7 @@ import jee.project.miniprojectjee.models.Utilisateur;
 import jee.project.miniprojectjee.services.IPhotocopie;
 
 // Client : demande un travail, consulte l'état, les paiements, le solde et le score de fidélité
-@WebServlet("/client")
+@WebServlet("/client/*")
 public class ClientServlet extends BaseServlet {
 
     private static final long serialVersionUID = 1L;

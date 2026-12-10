@@ -14,6 +14,7 @@ public abstract class Travail implements Serializable {
     private Date dateCreation = new Date();
     private StatutTravail statut = StatutTravail.EN_ATTENTE;
     private Date dateValidation;
+    private Date dateLivraison;
     private Client client;
     private Centre centre;
     private Employe employe; // null si le travail a été demandé directement par le client
@@ -47,7 +48,7 @@ public abstract class Travail implements Serializable {
     }
 
     public double getMontantTot() {
-        return Outils.arrondir(calculerMontantTot());
+        return arrondir(calculerMontantTot());
     }
 
     public double getMontantPaye() {
@@ -55,24 +56,25 @@ public abstract class Travail implements Serializable {
         for (Paiement p : paiements) {
             total = total + p.getMontant();
         }
-        return Outils.arrondir(total);
+        return arrondir(total);
     }
 
     public double getSoldeRestant() {
-        return Outils.arrondir(getMontantTot() - getMontantPaye());
+        return arrondir(getMontantTot() - getMontantPaye());
     }
 
+    // Terminé = entièrement payé (un travail livré est forcément terminé)
     public boolean estTermine() {
-        return statut == StatutTravail.TERMINE;
+        return statut == StatutTravail.TERMINE || statut == StatutTravail.LIVRE;
     }
 
     public boolean estValide() {
         return dateValidation != null;
     }
 
-    // Un travail est "impayé" tant qu'il n'est ni terminé ni annulé
+    // Un travail est "impayé" tant qu'il n'est ni terminé (ou livré) ni annulé
     public boolean estImpaye() {
-        return statut != StatutTravail.TERMINE && statut != StatutTravail.ANNULE;
+        return !estTermine() && statut != StatutTravail.ANNULE;
     }
 
     public void valider(Employe employe) throws MetierException {
@@ -102,19 +104,46 @@ public abstract class Travail implements Serializable {
         statut = StatutTravail.ANNULE;
     }
 
+    // Remet le travail terminé (entièrement payé) au client
+    public void livrer() throws MetierException {
+        if (statut == StatutTravail.LIVRE) {
+            throw new MetierException("Ce travail est déjà livré.");
+        }
+        if (statut != StatutTravail.TERMINE) {
+            throw new MetierException("Seul un travail terminé (entièrement payé) peut être livré.");
+        }
+        statut = StatutTravail.LIVRE;
+        dateLivraison = new Date();
+    }
+
+    // Annulation par l'employé : possible tant que le travail n'est pas terminé.
+    // Si le client a déjà payé, on enregistre un remboursement (paiement négatif) dans la caisse.
+    public void annulerParEmploye(Paiement remboursement) throws MetierException {
+        if (statut == StatutTravail.ANNULE) {
+            throw new MetierException("Ce travail est déjà annulé.");
+        }
+        if (estTermine()) {
+            throw new MetierException("Un travail entièrement payé ne peut plus être annulé.");
+        }
+        if (remboursement != null) {
+            paiements.add(remboursement);
+        }
+        statut = StatutTravail.ANNULE;
+    }
+
     // Enregistre un paiement ; si le solde arrive à 0, le travail est automatiquement terminé
     public void enregistrerPaiement(Paiement paiement) throws MetierException {
         if (statut == StatutTravail.ANNULE) {
             throw new MetierException("Ce travail est annulé.");
         }
-        if (statut == StatutTravail.TERMINE) {
+        if (estTermine()) {
             throw new MetierException("Ce travail est déjà entièrement payé.");
         }
         if (paiement.getMontant() <= 0) {
             throw new MetierException("Le montant doit être supérieur à 0.");
         }
-        if (Outils.arrondir(paiement.getMontant()) > getSoldeRestant()) {
-            throw new MetierException("Le montant dépasse le solde restant (" + Outils.dt(getSoldeRestant()) + ").");
+        if (arrondir(paiement.getMontant()) > getSoldeRestant()) {
+            throw new MetierException("Le montant dépasse le solde restant (" + String.format(java.util.Locale.FRANCE, "%.3f DT", getSoldeRestant()) + ").");
         }
         controlerPaiement(paiement);
         paiements.add(paiement);
@@ -152,6 +181,10 @@ public abstract class Travail implements Serializable {
         return dateValidation;
     }
 
+    public Date getDateLivraison() {
+        return dateLivraison;
+    }
+
     public Client getClient() {
         return client;
     }
@@ -170,4 +203,9 @@ public abstract class Travail implements Serializable {
 
     // "SIMPLE" ou "COMPOSITE" (utilisé par les pages JSP)
     public abstract String getType();
+
+    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
+    protected static double arrondir(double valeur) {
+        return Math.round(valeur * 1000.0) / 1000.0;
+    }
 }

@@ -48,6 +48,10 @@ public interface IPhotocopie extends Remote {
 
     void changerEtatCompte(long utilisateurId) throws RemoteException, MetierException;
 
+    // modifie un compte (mdp vide = inchangé ; centreId <= 0 = centre inchangé, utile pour responsable/employé)
+    void modifierCompte(long utilisateurId, String nom, String prenom, String email, String telephone, String mdp,
+            long centreId) throws RemoteException, MetierException;
+
     Vector<RapportCentre> rapportGlobal() throws RemoteException;
 
     // ---------- Responsable de centre ----------
@@ -67,11 +71,18 @@ public interface IPhotocopie extends Remote {
     // ---------- Employé ----------
     Vector<Client> listerClients() throws RemoteException;
 
-    Travail creerTravailSimple(long employeId, long clientId, String description, int quantite, double tarifUnitaire)
-            throws RemoteException, MetierException;
+    // prepaiement : montant versé à la création (0 = aucun prépaiement), payé avec le mode indiqué
+    Travail creerTravailSimple(long employeId, long clientId, String description, int quantite, double tarifUnitaire,
+            double prepaiement, String modePrepaiement) throws RemoteException, MetierException;
 
-    Travail creerTravailComposite(long employeId, long clientId, String description, Vector<LigneTravail> lignes)
-            throws RemoteException, MetierException;
+    Travail creerTravailComposite(long employeId, long clientId, String description, Vector<LigneTravail> lignes,
+            double prepaiement, String modePrepaiement) throws RemoteException, MetierException;
+
+    // remet au client un travail entièrement payé (état « Livré »)
+    void livrerTravail(long travailId, long employeId) throws RemoteException, MetierException;
+
+    // annule un travail ; si le client avait déjà payé, un remboursement est enregistré
+    void annulerTravailParEmploye(long travailId, long employeId) throws RemoteException, MetierException;
 
     // tarifs : les prix unitaires saisis par l'employé pour une demande du client
     // (1 prix pour un travail simple, 1 prix par ligne pour un composite) ; vide pour un travail créé par l'employé

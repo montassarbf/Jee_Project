@@ -11,6 +11,7 @@
         <div><span>Centre</span><strong><%= Util.esc(travail.getCentre().getNom()) %></strong></div>
         <div><span>Enregistré par</span><strong><%= travail.getEmploye() == null ? "Demande du client" : Util.esc(travail.getEmploye().getNomComplet()) %></strong></div>
         <div><span>Créé le</span><strong><%= Util.date(travail.getDateCreation()) %></strong></div>
+        <% if (travail.getDateLivraison() != null) { %><div><span>Livré le</span><strong><%= Util.date(travail.getDateLivraison()) %></strong></div><% } %>
         <div><span>Validé le</span><strong><%= travail.estValide() ? Util.date(travail.getDateValidation()) : "Pas encore validé" %></strong></div>
     </div>
     <p style="margin-top:18px"><span class="muted">Description :</span> <%= Util.esc(travail.getDescription()) %></p>

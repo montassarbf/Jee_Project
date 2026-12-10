@@ -42,9 +42,19 @@
         <p class="hint">Une ligne « Urgente » est traitée en priorité et son tarif est majoré de 50 % automatiquement.</p>
     </div>
 
+    <!-- Prépaiement facultatif -->
+    <h2 class="section-title">Prépaiement <span class="muted" style="font-weight:400">(facultatif)</span></h2>
+    <div class="form-grid">
+        <div class="field"><label>Montant versé maintenant (DT)</label><input type="text" name="prepaiement" placeholder="Laisser vide si aucun prépaiement"></div>
+        <div class="field"><label>Mode de paiement</label>
+            <select name="modePrepaiement">
+                <% for (ModePaiement m : ModePaiement.values()) { %><option value="<%= m.name() %>"><%= m.getLabel() %></option><% } %>
+            </select></div>
+    </div>
+
     <div class="form-actions" style="margin-top:22px">
         <button type="submit" class="btn-primary">Enregistrer le travail</button>
-        <a class="btn-sm ghost" href="<%= chemin %>?page=travaux">Annuler</a>
+        <a class="btn-sm ghost" href="<%= chemin %>/travaux">Annuler</a>
     </div>
 </form>
 

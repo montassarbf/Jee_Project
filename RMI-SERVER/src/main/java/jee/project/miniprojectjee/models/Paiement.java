@@ -10,14 +10,17 @@ public class Paiement implements Serializable {
     private long id;
     private String reference;
     private String referenceTravail;
+    private String nomClient;
     private int numeroLigne; // 0 = paiement sur l'ensemble du travail
     private double montant;
     private ModePaiement mode;
     private Date date = new Date();
 
-    public Paiement(long id, String referenceTravail, int numeroLigne, double montant, ModePaiement mode) {
+    public Paiement(long id, String referenceTravail, String nomClient, int numeroLigne, double montant,
+            ModePaiement mode) {
         this.id = id;
-        this.reference = "PAY-" + id;
+        this.reference = (montant < 0 ? "REM-" : "PAY-") + id;
+        this.nomClient = nomClient;
         this.referenceTravail = referenceTravail;
         this.numeroLigne = numeroLigne;
         this.montant = montant;
@@ -34,6 +37,15 @@ public class Paiement implements Serializable {
 
     public String getReferenceTravail() {
         return referenceTravail;
+    }
+
+    public String getNomClient() {
+        return nomClient;
+    }
+
+    // Un montant négatif = remboursement d'un travail annulé
+    public boolean estRemboursement() {
+        return montant < 0;
     }
 
     public int getNumeroLigne() {
