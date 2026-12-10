@@ -20,8 +20,9 @@ public class LoginServlet extends HttpServlet {
     private static final Logger LOGGER = Logger.getLogger(LoginServlet.class.getName());
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.sendRedirect(request.getContextPath() + "/login.jsp");
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.getRequestDispatcher("/WEB-INF/jsp/auth/login.jsp").forward(request, response);
     }
 
     @Override
@@ -42,11 +43,11 @@ public class LoginServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/" + pageAccueil(user.getRole()));
         } catch (MetierException e) {
             request.getSession(true).setAttribute("error", e.getMessage());
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(request.getContextPath() + "/login");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur RMI", e);
             request.getSession(true).setAttribute("error", "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(request.getContextPath() + "/login");
         }
     }
 

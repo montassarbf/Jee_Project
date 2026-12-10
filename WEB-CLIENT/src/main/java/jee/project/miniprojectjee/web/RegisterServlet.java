@@ -20,8 +20,9 @@ public class RegisterServlet extends HttpServlet {
     private static final Logger LOGGER = Logger.getLogger(RegisterServlet.class.getName());
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.sendRedirect(request.getContextPath() + "/register.jsp");
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.getRequestDispatcher("/WEB-INF/jsp/auth/register.jsp").forward(request, response);
     }
 
     @Override
@@ -35,7 +36,7 @@ public class RegisterServlet extends HttpServlet {
 
         if (!password.equals(confirmPassword)) {
             request.getSession(true).setAttribute("error", "Les mots de passe ne correspondent pas.");
-            response.sendRedirect(request.getContextPath() + "/register.jsp");
+            response.sendRedirect(request.getContextPath() + "/register");
             return;
         }
 
@@ -51,14 +52,14 @@ public class RegisterServlet extends HttpServlet {
         try {
             RmiClient.getService().inscrireClient(nom, prenom, email, "", password);
             request.getSession(true).setAttribute("success", "Compte créé. Vous pouvez maintenant vous connecter.");
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(request.getContextPath() + "/login");
         } catch (MetierException e) {
             request.getSession(true).setAttribute("error", e.getMessage());
-            response.sendRedirect(request.getContextPath() + "/register.jsp");
+            response.sendRedirect(request.getContextPath() + "/register");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur RMI", e);
             request.getSession(true).setAttribute("error", "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
-            response.sendRedirect(request.getContextPath() + "/register.jsp");
+            response.sendRedirect(request.getContextPath() + "/register");
         }
     }
 

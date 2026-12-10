@@ -31,7 +31,7 @@ identiques dans les deux projets (si vous modifiez un modèle, copiez-le dans l'
 ## URLs
 `/WEB-CLIENT/admin/centres`, `/admin/comptes`, `/admin/rapports`, `/responsable/caisse`,
 `/employe/detail/12`, `/client/fidelite` ... (plus de `?page=`). Après une erreur de connexion,
-l'URL reste `/login.jsp`.
+l'URL reste `/login`.
 
 Si le serveur RMI est sur une autre machine : changer `HOTE` dans `web/RmiClient.java`.
 

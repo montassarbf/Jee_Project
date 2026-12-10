@@ -1,6 +1,7 @@
 package jee.project.miniprojectjee.models;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 public class Centre implements Serializable {
 
@@ -21,6 +22,18 @@ public class Centre implements Serializable {
         this.ville = ville;
         this.adresse = adresse;
         this.telephone = telephone;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Centre)) return false;
+        return Objects.equals(code, ((Centre) o).code);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(code);
     }
 
     public long getId() {

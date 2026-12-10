@@ -22,10 +22,10 @@
 
     <main class="auth-card">
         <header class="topbar">
-            <a class="brand" href="<%= request.getContextPath() %>/login.jsp">
+            <a class="brand" href="<%= request.getContextPath() %>/login">
                 <img src="<%= request.getContextPath() %>/images/logo.png" alt="logo" class="logo"/>
             </a>
-            <a class="btn-outline" href="<%= request.getContextPath() %>/login.jsp">Se connecter</a>
+            <a class="btn-outline" href="<%= request.getContextPath() %>/login">Se connecter</a>
         </header>
 
         <section class="content">
@@ -62,7 +62,7 @@
                     </div>
 
                     <div class="row">
-                        <a href="<%= request.getContextPath() %>/login.jsp">Déjà inscrit ?</a>
+                        <a href="<%= request.getContextPath() %>/login">Déjà inscrit ?</a>
                         <button type="submit" class="btn-primary">S'inscrire</button>
                     </div>
                 </form>

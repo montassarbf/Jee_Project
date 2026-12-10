@@ -29,7 +29,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
 
     private static final long serialVersionUID = 1L;
 
-    // "Base de données" en mémoire
     private static Vector<Utilisateur> utilisateurs = new Vector<Utilisateur>();
     private static Vector<Centre> centres = new Vector<Centre>();
     private static Vector<Travail> travaux = new Vector<Travail>();
@@ -232,12 +231,11 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             throw new MetierException("Le code, le nom et la ville sont obligatoires.");
         }
         String codeCentre = code.trim().toUpperCase();
-        for (Centre c : centres) {
-            if (c.getCode().equals(codeCentre)) {
-                throw new MetierException("Le code " + codeCentre + " existe déjà.");
-            }
+        Centre nouveau = new Centre(nouvelId(), codeCentre, nom.trim(), ville.trim(), adresse, telephone);
+        if (centres.contains(nouveau)) {
+            throw new MetierException("Le code " + codeCentre + " existe déjà.");
         }
-        centres.add(new Centre(nouvelId(), codeCentre, nom.trim(), ville.trim(), adresse, telephone));
+        centres.add(nouveau);
     }
 
     public void modifierCentre(long centreId, String nom, String ville, String adresse, String telephone,

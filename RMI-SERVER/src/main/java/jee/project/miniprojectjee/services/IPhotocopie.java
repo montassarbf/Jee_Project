@@ -17,10 +17,8 @@ import jee.project.miniprojectjee.models.Responsable;
 import jee.project.miniprojectjee.models.Travail;
 import jee.project.miniprojectjee.models.Utilisateur;
 
-// Interface distante : toutes les opérations métier du système
 public interface IPhotocopie extends Remote {
 
-    // ---------- Authentification / inscription ----------
     Utilisateur authentifier(String email, String mdp, String role) throws RemoteException, MetierException;
 
     Client inscrireClient(String nom, String prenom, String email, String telephone, String mdp)

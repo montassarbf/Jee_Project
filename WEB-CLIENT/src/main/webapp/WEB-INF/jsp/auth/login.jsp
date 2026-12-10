@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%
-    // messages envoyés par les servlets (affichés une seule fois, l'URL reste /login.jsp)
+    // messages envoyés par les servlets (affichés une seule fois)
     String error = (String) session.getAttribute("error");
     String success = (String) session.getAttribute("success");
     session.removeAttribute("error");
@@ -26,10 +26,10 @@
 
 <main class="auth-card">
     <header class="topbar">
-        <a class="brand" href="<%= request.getContextPath() %>/login.jsp">
+        <a class="brand" href="<%= request.getContextPath() %>/login">
             <img src="<%= request.getContextPath() %>/images/logo.png" alt="logo" class="logo"/>
         </a>
-        <a class="btn-outline" href="<%= request.getContextPath() %>/register.jsp">S'inscrire</a>
+        <a class="btn-outline" href="<%= request.getContextPath() %>/register">S'inscrire</a>
     </header>
 
     <section class="content">

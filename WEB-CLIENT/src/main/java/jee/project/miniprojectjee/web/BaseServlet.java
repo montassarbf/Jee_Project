@@ -144,7 +144,7 @@ public abstract class BaseServlet extends HttpServlet {
             user = (Utilisateur) session.getAttribute("user");
         }
         if (user == null || !user.getRole().equals(role())) {
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            resp.sendRedirect(req.getContextPath() + "/login");
             return null;
         }
         return user;
