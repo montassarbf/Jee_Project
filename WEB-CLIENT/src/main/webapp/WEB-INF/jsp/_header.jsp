@@ -14,7 +14,7 @@
                 {"comptes", "Comptes"}, {"rapports", "Rapports"} };
     } else if (role.equals("RESPONSABLE_CENTRE")) {
         menu = new String[][] { {"travaux", "Travaux"}, {"employes", "Employés"},
-                {"paiements", "Paiements"}, {"caisse", "Caisse journalière"} };
+                {"caisse", "Caisse journalière"} };
     } else if (role.equals("EMPLOYEE")) {
         menu = new String[][] { {"travaux", "Travaux"}, {"nouveau", "Nouveau travail"} };
     } else {

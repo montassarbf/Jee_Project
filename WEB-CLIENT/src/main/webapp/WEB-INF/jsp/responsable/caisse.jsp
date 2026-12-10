@@ -3,6 +3,13 @@
 <%
     CaisseJournaliere caisse = (CaisseJournaliere) request.getAttribute("caisse");
     String jour = (String) request.getAttribute("jour");
+    Vector<Travail> travaux = (Vector<Travail>) request.getAttribute("travaux");
+    double resteTotal = 0;
+    for (Travail t : travaux) {
+        if (t.getStatut() != StatutTravail.ANNULE) {
+            resteTotal += t.getSoldeRestant();
+        }
+    }
 %>
 <h1 class="page-title">Caisse journalière</h1>
 <p class="page-sub">Total des paiements reçus par le centre pour la journée choisie.</p>
@@ -17,6 +24,7 @@
     <div class="stat cyan"><span>Total encaissé</span><strong><%= Util.dt(caisse.getTotalEncaisse()) %></strong></div>
     <div class="stat"><span>Dont travaux terminés</span><strong><%= Util.dt(caisse.getTotalTravauxTermines()) %></strong></div>
     <div class="stat"><span>Nombre de paiements</span><strong><%= caisse.getNombrePaiements() %></strong></div>
+    <div class="stat"><span>Reste à encaisser</span><strong><%= Util.dt(resteTotal) %></strong></div>
     <div class="stat">
         <span>État de la caisse</span>
         <strong><span class="badge <%= caisse.getStatut() == StatutCaisse.VERIFIEE ? "b-paye" : "b-partiel" %>"><%= caisse.getStatut().getLabel() %></span></strong>
@@ -54,4 +62,26 @@
     </table>
     <% } %>
 </div>
+
+<h2 class="section-title">Soldes par travail</h2>
+<div class="table-wrap">
+    <% if (travaux.isEmpty()) { %><div class="empty">Aucun travail.</div><% } else { %>
+    <table class="table">
+        <thead><tr><th>Référence</th><th>Client</th><th>État</th><th class="num">Attendu</th><th class="num">Reçu</th><th class="num">Reste</th></tr></thead>
+        <tbody>
+        <% for (Travail t : travaux) { %>
+        <tr>
+            <td><a class="ref" href="<%= chemin %>?page=detail&id=<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
+            <td><%= Util.esc(t.getClient().getNomComplet()) %></td>
+            <td><%= Util.badge(t.getStatut()) %></td>
+            <td class="num"><%= Util.dt(t.getMontantTot()) %></td>
+            <td class="num"><%= Util.dt(t.getMontantPaye()) %></td>
+            <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>
+        </tr>
+        <% } %>
+        </tbody>
+    </table>
+    <% } %>
+</div>
+
 <%@ include file="/WEB-INF/jsp/_footer.jsp" %>

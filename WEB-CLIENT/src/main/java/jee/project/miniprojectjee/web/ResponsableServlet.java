@@ -12,7 +12,7 @@ import jee.project.miniprojectjee.models.Travail;
 import jee.project.miniprojectjee.models.Utilisateur;
 import jee.project.miniprojectjee.services.IPhotocopie;
 
-// Responsable de centre : employés, suivi des travaux, paiements, caisse journalière
+// Responsable de centre : employés, suivi des travaux, caisse journalière
 @WebServlet("/responsable")
 public class ResponsableServlet extends BaseServlet {
 
@@ -38,11 +38,6 @@ public class ResponsableServlet extends BaseServlet {
             req.setAttribute("employes", service.listerEmployes(centreId));
             return "employes";
         }
-        if (page.equals("paiements")) {
-            req.setAttribute("paiements", service.listerPaiementsCentre(centreId));
-            req.setAttribute("travaux", service.listerTravauxCentre(centreId));
-            return "paiements";
-        }
         if (page.equals("caisse")) {
             String jour = texte(req, "jour");
             if (jour.isEmpty()) {
@@ -50,6 +45,7 @@ public class ResponsableServlet extends BaseServlet {
             }
             req.setAttribute("jour", jour);
             req.setAttribute("caisse", service.consulterCaisse(centreId, jour));
+            req.setAttribute("travaux", service.listerTravauxCentre(centreId));
             return "caisse";
         }
         if (page.equals("detail")) {

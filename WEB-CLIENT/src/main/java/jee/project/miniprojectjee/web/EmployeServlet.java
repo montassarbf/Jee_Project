@@ -5,6 +5,7 @@ import java.util.Vector;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
 
+import jee.project.miniprojectjee.models.Client;
 import jee.project.miniprojectjee.models.Employe;
 import jee.project.miniprojectjee.models.LigneTravail;
 import jee.project.miniprojectjee.models.MetierException;
@@ -73,6 +74,12 @@ public class EmployeServlet extends BaseServlet {
             }
             req.setAttribute("retour", "detail&id=" + t.getId());
             return "Travail " + t.getReference() + " enregistré.";
+        }
+        if ("creerClient".equals(action)) {
+            Client c = service.inscrireClient(texte(req, "nom"), texte(req, "prenom"), texte(req, "email"),
+                    texte(req, "telephone"), req.getParameter("mdp"));
+            req.setAttribute("retour", "nouveau&clientId=" + c.getId()); // le nouveau client sera déjà choisi
+            return "Client " + c.getNomComplet() + " créé. Vous pouvez maintenant enregistrer son travail.";
         }
         if ("validerTravail".equals(action)) {
             service.validerTravail(travailId, employeId, lireTarifs(req));
