@@ -32,11 +32,6 @@ public class Centre implements Serializable {
         return Objects.equals(code, ((Centre) o).code);
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(code);
-    }
-
     public long getId() {
         return id;
     }
