@@ -1,9 +1,13 @@
 package jee.project.miniprojectjee.web;
 
+import java.util.Vector;
+
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
 
+import jee.project.miniprojectjee.models.LigneTravail;
 import jee.project.miniprojectjee.models.MetierException;
+import jee.project.miniprojectjee.models.Priorite;
 import jee.project.miniprojectjee.models.Travail;
 import jee.project.miniprojectjee.models.Utilisateur;
 import jee.project.miniprojectjee.services.IPhotocopie;
@@ -51,8 +55,14 @@ public class ClientServlet extends BaseServlet {
     protected String traiter(HttpServletRequest req, IPhotocopie service, Utilisateur user, String action)
             throws Exception {
         if ("demanderTravail".equals(action)) {
-            Travail t = service.demanderTravail(user.getId(), entierLong(req, "centreId"), texte(req, "description"),
-                    entier(req, "quantite"));
+            Travail t;
+            if ("COMPOSITE".equals(texte(req, "type"))) {
+                t = service.demanderTravailComposite(user.getId(), entierLong(req, "centreId"),
+                        texte(req, "description"), lireLignes(req));
+            } else {
+                t = service.demanderTravail(user.getId(), entierLong(req, "centreId"), texte(req, "description"),
+                        entier(req, "quantite"));
+            }
             req.setAttribute("retour", "detail&id=" + t.getId());
             return "Demande " + t.getReference() + " envoyée au centre.";
         }
@@ -62,5 +72,30 @@ public class ClientServlet extends BaseServlet {
             return "Travail annulé.";
         }
         throw new MetierException("Action inconnue.");
+    }
+
+    // Lit les lignes du formulaire (les lignes vides sont ignorées) ; le client ne saisit pas de tarif
+    private Vector<LigneTravail> lireLignes(HttpServletRequest req) throws MetierException {
+        String[] descriptions = req.getParameterValues("ligneDescription");
+        String[] quantites = req.getParameterValues("ligneQuantite");
+        String[] priorites = req.getParameterValues("lignePriorite");
+        Vector<LigneTravail> lignes = new Vector<LigneTravail>();
+        if (descriptions == null) {
+            return lignes;
+        }
+        for (int i = 0; i < descriptions.length; i++) {
+            if (descriptions[i].trim().isEmpty() && quantites[i].trim().isEmpty()) {
+                continue;
+            }
+            try {
+                int quantite = Integer.parseInt(quantites[i].trim());
+                Priorite priorite = Priorite.valueOf(priorites[i]);
+                // tarif 0 : il est remplacé par le tarif par défaut côté serveur
+                lignes.add(new LigneTravail(descriptions[i].trim(), quantite, 0, priorite));
+            } catch (Exception e) {
+                throw new MetierException("Ligne " + (i + 1) + " invalide : vérifiez la quantité.");
+            }
+        }
+        return lignes;
     }
 }

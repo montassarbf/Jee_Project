@@ -116,6 +116,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 
 .ligne-row { display: grid; grid-template-columns: 3fr 1fr 1fr 1.2fr auto; gap: 12px; align-items: end; margin-bottom: 10px; }
 .ligne-row .field { margin-bottom: 0; }
+.ligne-row.sans-tarif { grid-template-columns: 3fr 1fr 1.2fr auto; }
 .hint { font-size: .8rem; color: var(--muted); margin-top: 8px; }
 
 /* ---------- Détail d'un travail ---------- */
@@ -138,5 +139,5 @@ table.table { width: 100%; border-collapse: collapse; font-size: .88rem; }
   .app-card { padding: 20px 20px 24px; border-radius: 32px; }
   .app-topbar { flex-wrap: wrap; }
   .nav { order: 3; flex-basis: 100%; justify-content: flex-start; }
-  .ligne-row { grid-template-columns: 1fr 1fr; }
+  .ligne-row, .ligne-row.sans-tarif { grid-template-columns: 1fr 1fr; }
 }

@@ -601,6 +601,40 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return t;
     }
 
+    // Le client demande un travail composite : il choisit la description, la quantité et la priorité de
+    // chaque ligne ; le tarif est fixé par le serveur (tarif par défaut, +50 % pour une ligne urgente)
+    public Travail demanderTravailComposite(long clientId, long centreId, String description,
+                                            Vector<LigneTravail> lignes) throws RemoteException, MetierException {
+        Client client = trouverClient(clientId);
+        Centre centre = trouverCentre(centreId);
+        if (!centre.isActif()) {
+            throw new MetierException("Ce centre est actuellement fermé.");
+        }
+        if (vide(description)) {
+            throw new MetierException("La description est obligatoire.");
+        }
+        if (lignes == null || lignes.isEmpty()) {
+            throw new MetierException("Un travail composite doit avoir au moins une ligne.");
+        }
+        for (LigneTravail l : lignes) {
+            if (vide(l.getDescription()) || l.getQuantite() <= 0 || l.getPriorite() == null) {
+                throw new MetierException("Chaque ligne doit avoir une description, une quantité > 0 et une priorité.");
+            }
+        }
+        verifierClientSansImpaye(client);
+
+        long id = nouvelId();
+        TravailComposite t = new TravailComposite(id, genererReference(centre, id), description.trim(), client,
+                centre, null);
+        for (LigneTravail l : lignes) {
+            // on recrée la ligne avec le tarif par défaut : le client ne fixe pas les prix
+            t.ajouterLigne(new LigneTravail(l.getDescription().trim(), l.getQuantite(), TARIF_PAR_DEFAUT,
+                    l.getPriorite()));
+        }
+        travaux.add(t);
+        return t;
+    }
+
     public void annulerTravail(long clientId, long travailId) throws RemoteException, MetierException {
         Travail t = trouverTravail(travailId);
         if (t.getClient().getId() != clientId) {

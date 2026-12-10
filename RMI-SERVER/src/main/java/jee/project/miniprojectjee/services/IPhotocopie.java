@@ -94,6 +94,9 @@ public interface IPhotocopie extends Remote {
     Travail demanderTravail(long clientId, long centreId, String description, int quantite)
             throws RemoteException, MetierException;
 
+    Travail demanderTravailComposite(long clientId, long centreId, String description, Vector<LigneTravail> lignes)
+            throws RemoteException, MetierException;
+
     void annulerTravail(long clientId, long travailId) throws RemoteException, MetierException;
 
     CompteFidelite consulterFidelite(long clientId) throws RemoteException, MetierException;
