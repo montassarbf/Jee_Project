@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <% Vector<Client> clients = (Vector<Client>) request.getAttribute("clients"); %>
+<% String clientChoisi = request.getParameter("clientId"); %>
 <h1 class="page-title">Enregistrer un travail</h1>
 <p class="page-sub">Un client ayant un travail non soldé ne peut pas recevoir un nouveau travail.</p>
 
@@ -15,12 +16,15 @@
 
     <div class="form-grid">
         <div class="field"><label>Client</label>
-            <select name="clientId" required>
-                <option value="" disabled selected>Choisir un client</option>
-                <% for (Client c : clients) { %>
-                <option value="<%= c.getId() %>"><%= Util.esc(c.getNomComplet()) %> — <%= Util.esc(c.getEmail()) %></option>
-                <% } %>
-            </select></div>
+            <div class="client-row">
+                <select name="clientId" required>
+                    <option value="" disabled <%= clientChoisi == null ? "selected" : "" %>>Choisir un client</option>
+                    <% for (Client c : clients) { %>
+                    <option value="<%= c.getId() %>" <%= String.valueOf(c.getId()).equals(clientChoisi) ? "selected" : "" %>><%= Util.esc(c.getNomComplet()) %> — <%= Util.esc(c.getEmail()) %></option>
+                    <% } %>
+                </select>
+                <button type="button" class="btn-sm btn-plus" id="btnNouveauClient" title="Ajouter un nouveau client">+</button>
+            </div></div>
         <div class="field"><label>Description générale</label><input type="text" name="description" required></div>
     </div>
 
@@ -43,6 +47,23 @@
         <a class="btn-sm ghost" href="<%= chemin %>?page=travaux">Annuler</a>
     </div>
 </form>
+
+<!-- Fenêtre : nouveau client -->
+<dialog id="dialogClient" class="dialog-client">
+    <form method="post" action="<%= chemin %>">
+        <input type="hidden" name="action" value="creerClient">
+        <h2 class="section-title" style="margin-top:0">Nouveau client</h2>
+        <div class="field"><label>Nom</label><input type="text" name="nom" required></div>
+        <div class="field"><label>Prénom</label><input type="text" name="prenom" required></div>
+        <div class="field"><label>E-mail</label><input type="email" name="email" required></div>
+        <div class="field"><label>Téléphone</label><input type="text" name="telephone"></div>
+        <div class="field"><label>Mot de passe provisoire (6 caractères minimum)</label><input type="text" name="mdp" minlength="6" required></div>
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Créer le client</button>
+            <button type="button" class="btn-sm ghost" id="btnFermerClient">Annuler</button>
+        </div>
+    </form>
+</dialog>
 
 <script>
     var blocSimple = document.getElementById('blocSimple');
@@ -81,5 +102,14 @@
     document.querySelectorAll('input[name=type]').forEach(function (r) { r.addEventListener('change', changerType); });
     ajouterLigne();
     changerType();
+
+    // fenêtre "nouveau client"
+    var dialogClient = document.getElementById('dialogClient');
+    document.getElementById('btnNouveauClient').addEventListener('click', function () {
+        dialogClient.showModal();
+    });
+    document.getElementById('btnFermerClient').addEventListener('click', function () {
+        dialogClient.close();
+    });
 </script>
 <%@ include file="/WEB-INF/jsp/_footer.jsp" %>

@@ -141,3 +141,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: .88rem; }
   .nav { order: 3; flex-basis: 100%; justify-content: flex-start; }
   .ligne-row, .ligne-row.sans-tarif { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Bouton "+" client et fenêtre nouveau client ---------- */
+.client-row { display: flex; gap: 10px; align-items: center; }
+.client-row select { flex: 1; }
+.btn-plus { width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
+.dialog-client { border: none; border-radius: 18px; padding: 26px; width: min(480px, 92%); margin: auto; box-shadow: 0 20px 50px rgba(13, 11, 61, .3); }
+.dialog-client::backdrop { background: rgba(13, 11, 61, .45); }
