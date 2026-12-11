@@ -51,19 +51,19 @@
 
                 <form action="<%= request.getContextPath() %>/register" method="post" id="registerForm">
                     <div class="field">
-                        <input type="text" name="fullName" placeholder="Nom complet" required autocomplete="name" value="<%= fullName %>">
+                        <input type="text" name="fullName" placeholder="Nom complet" value="<%= fullName %>">
                     </div>
 
                     <div class="field">
-                        <input type="email" name="email" placeholder="Votre email" required autocomplete="email" value="<%= email %>">
+                        <input type="email" name="email" placeholder="Votre email" value="<%= email %>">
                     </div>
 
                     <div class="field">
-                        <input type="tel" name="telephone" placeholder="Téléphone (8 chiffres)" required pattern="[0-9]{8}" maxlength="8" autocomplete="tel" value="<%= telephone %>">
+                        <input type="tel" name="telephone" placeholder="Téléphone (8 chiffres)" value="<%= telephone %>">
                     </div>
 
                     <div class="field">
-                        <input type="password" name="password" id="password" placeholder="Mot de passe" required minlength="6" autocomplete="new-password">
+                        <input type="password" name="password" id="password" placeholder="Mot de passe">
                         <button type="button" class="toggle-pw" data-target="password" aria-label="Afficher le mot de passe">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
