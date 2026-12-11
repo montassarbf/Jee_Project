@@ -5,7 +5,6 @@ import java.rmi.registry.Registry;
 
 import jee.project.miniprojectjee.services.PhotocopieImpl;
 
-// Lance le serveur RMI sur le port 1099 et publie le service sous le nom "photocopie"
 public class ServeurRMI {
 
     public static void main(String[] args) {

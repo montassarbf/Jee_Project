@@ -2,7 +2,6 @@ package jee.project.miniprojectjee.models;
 
 import java.util.Vector;
 
-// Travail composé de plusieurs lignes (chaque ligne a sa priorité et son tarif)
 public class TravailComposite extends Travail {
 
     private static final long serialVersionUID = 1L;
@@ -21,7 +20,6 @@ public class TravailComposite extends Travail {
 
     public void retirerLigne(LigneTravail ligne) {
         lignes.remove(ligne);
-        // on renumérote les lignes restantes
         for (int i = 0; i < lignes.size(); i++) {
             lignes.get(i).setNumero(i + 1);
         }
@@ -46,7 +44,7 @@ public class TravailComposite extends Travail {
 
     protected void controlerPaiement(Paiement paiement) throws MetierException {
         if (paiement.getNumeroLigne() == 0) {
-            return; // paiement sur l'ensemble du travail
+            return;
         }
         LigneTravail ligne = getLigne(paiement.getNumeroLigne());
         if (ligne == null) {
@@ -87,7 +85,6 @@ public class TravailComposite extends Travail {
         return lignes;
     }
 
-    // Lignes urgentes d'abord (elles sont traitées en priorité)
     public Vector<LigneTravail> getLignesParPriorite() {
         Vector<LigneTravail> resultat = new Vector<LigneTravail>();
         for (LigneTravail l : lignes) {

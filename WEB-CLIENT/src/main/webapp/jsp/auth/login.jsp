@@ -1,6 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%
-    // messages envoyés par les servlets (affichés une seule fois)
     String error = (String) session.getAttribute("error");
     String success = (String) session.getAttribute("success");
     session.removeAttribute("error");
@@ -15,7 +14,6 @@
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/auth.css">
 </head>
 <body>
-<!-- background decorations -->
 <span class="deco tri t1"></span>
 <span class="deco tri t2"></span>
 <span class="deco circle c1"></span>

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <% Vector<Centre> centres = (Vector<Centre>) request.getAttribute("centres"); %>
 <h1 class="page-title">Demander un travail</h1>
 <p class="page-sub">Choisissez un centre, le type de travail et décrivez votre demande. Le prix unitaire sera fixé par l'employé lors de la validation de votre demande. Un nouveau travail n'est possible que si vos travaux précédents sont soldés.</p>
@@ -24,12 +24,10 @@
         <div class="field"><label>Description</label><input type="text" name="description" placeholder="Ex : Photocopie de cours A4" required></div>
     </div>
 
-    <!-- Travail simple -->
     <div id="blocSimple" class="form-grid">
         <div class="field"><label>Nombre de pages</label><input type="number" name="quantite" min="1" value="1" required></div>
     </div>
 
-    <!-- Travail composite -->
     <div id="blocComposite" style="display:none">
         <h2 class="section-title" style="margin-top:6px">Lignes du travail</h2>
         <div id="lignes"></div>
@@ -62,7 +60,6 @@
         conteneur.appendChild(div);
     }
 
-    // affiche le bloc correspondant au type choisi (les champs masqués sont désactivés)
     function changerType() {
         var composite = document.querySelector('input[name=type]:checked').value === 'COMPOSITE';
         blocSimple.style.display = composite ? 'none' : '';
@@ -79,4 +76,4 @@
     ajouterLigne();
     changerType();
 </script>
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

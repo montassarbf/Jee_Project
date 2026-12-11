@@ -72,7 +72,7 @@ public class EmployeServlet extends HttpServlet {
                 jsp = "travaux";
                 break;
             }
-            req.getRequestDispatcher("/WEB-INF/jsp/employe/" + jsp + ".jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/employe/" + jsp + ".jsp").forward(req, resp);
         } catch (MetierException e) {
             afficherErreur(req, resp, e.getMessage());
         } catch (Exception e) {
@@ -95,13 +95,14 @@ public class EmployeServlet extends HttpServlet {
         if (req.getParameter("travailId") != null) {
             retour = "detail&id=" + req.getParameter("travailId");
         }
+        IPhotocopie service = null;
         try {
-            IPhotocopie service = RmiClient.getService();
+            service = RmiClient.getService();
             long employeId = user.getId();
             long travailId = req.getParameter("travailId") == null ? 0 : entierLong(req, "travailId");
             String message;
             switch (action == null ? "" : action) {
-            case "creerTravail":
+            case "creerTravail": {
                 retour = "nouveau";
                 double prepaiement = decimalFacultatif(req, "prepaiement");
                 Travail nouveau;
@@ -122,6 +123,7 @@ public class EmployeServlet extends HttpServlet {
                     message = "Travail " + nouveau.getReference() + " enregistré.";
                 }
                 break;
+            }
             case "creerClient":
                 Client client = service.inscrireClient(texte(req, "nom"), texte(req, "prenom"), texte(req, "email"),
                         texte(req, "telephone"), req.getParameter("mdp"));
@@ -173,6 +175,10 @@ public class EmployeServlet extends HttpServlet {
                 reafficherNouveauClient(req, resp, user, e.getMessage());
                 return;
             }
+            if ("creerTravail".equals(action) && service != null) {
+                reafficherNouveauTravail(req, resp, user, service, e.getMessage());
+                return;
+            }
             session.setAttribute("flashError", e.getMessage());
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur serveur", e);
@@ -197,11 +203,39 @@ public class EmployeServlet extends HttpServlet {
             req.setAttribute("formEmail", texte(req, "email"));
             req.setAttribute("formTelephone", texte(req, "telephone"));
             req.setAttribute("error", message);
-            req.getRequestDispatcher("/WEB-INF/jsp/employe/nouveau.jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/employe/nouveau.jsp").forward(req, resp);
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur lors du réaffichage du formulaire client", e);
             afficherErreur(req, resp, message);
         }
+    }
+
+    private void reafficherNouveauTravail(HttpServletRequest req, HttpServletResponse resp, Utilisateur user,
+            IPhotocopie service, String message) throws ServletException, IOException {
+        req.setAttribute("user", user);
+        req.setAttribute("chemin", req.getContextPath() + "/employe");
+        req.setAttribute("page", "nouveau");
+        req.setAttribute("erreurFormulaire", message);
+        req.setAttribute("clientIdSaisi", req.getParameter("clientId"));
+        req.setAttribute("descriptionSaisie", req.getParameter("description"));
+        req.setAttribute("typeSaisi", req.getParameter("type"));
+        req.setAttribute("quantiteSaisie", req.getParameter("quantite"));
+        req.setAttribute("tarifSaisi", req.getParameter("tarif"));
+        req.setAttribute("prepaiementSaisi", req.getParameter("prepaiement"));
+        req.setAttribute("modePrepaiementSaisi", req.getParameter("modePrepaiement"));
+        req.setAttribute("ligneDescriptionsSaisies", req.getParameterValues("ligneDescription"));
+        req.setAttribute("ligneQuantitesSaisies", req.getParameterValues("ligneQuantite"));
+        req.setAttribute("ligneTarifsSaisis", req.getParameterValues("ligneTarif"));
+        req.setAttribute("lignePrioritesSaisies", req.getParameterValues("lignePriorite"));
+        try {
+            req.setAttribute("clients", service.listerClients());
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Erreur lors du réaffichage du formulaire de travail", e);
+            afficherErreur(req, resp,
+                    "Impossible de recharger les clients. Vérifiez que le serveur RMI est démarré (port 1099).");
+            return;
+        }
+        req.getRequestDispatcher("/jsp/employe/nouveau.jsp").forward(req, resp);
     }
 
     private Vector<Double> lireTarifs(HttpServletRequest req) throws MetierException {
@@ -230,19 +264,27 @@ public class EmployeServlet extends HttpServlet {
             return lignes;
         }
         for (int i = 0; i < descriptions.length; i++) {
-            if (descriptions[i].trim().isEmpty() && quantites[i].trim().isEmpty() && tarifs[i].trim().isEmpty()) {
+            String description = valeurLigne(descriptions, i);
+            String quantiteSaisie = valeurLigne(quantites, i);
+            String tarifSaisi = valeurLigne(tarifs, i);
+            String prioriteSaisie = valeurLigne(priorites, i);
+            if (description.isEmpty() && quantiteSaisie.isEmpty() && tarifSaisi.isEmpty()) {
                 continue;
             }
             try {
-                int quantite = Integer.parseInt(quantites[i].trim());
-                double tarif = Double.parseDouble(tarifs[i].trim().replace(',', '.'));
-                Priorite priorite = Priorite.valueOf(priorites[i]);
-                lignes.add(new LigneTravail(descriptions[i].trim(), quantite, tarif, priorite));
+                int quantite = Integer.parseInt(quantiteSaisie);
+                double tarif = Double.parseDouble(tarifSaisi.replace(',', '.'));
+                Priorite priorite = Priorite.valueOf(prioriteSaisie);
+                lignes.add(new LigneTravail(description, quantite, tarif, priorite));
             } catch (Exception e) {
                 throw new MetierException("Ligne " + (i + 1) + " invalide : vérifiez la quantité et le tarif.");
             }
         }
         return lignes;
+    }
+
+    private String valeurLigne(String[] valeurs, int index) {
+        return valeurs == null || index >= valeurs.length || valeurs[index] == null ? "" : valeurs[index].trim();
     }
 
     private Utilisateur verifierSession(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -311,6 +353,6 @@ public class EmployeServlet extends HttpServlet {
     private void afficherErreur(HttpServletRequest req, HttpServletResponse resp, String message)
             throws ServletException, IOException {
         req.setAttribute("erreurMessage", message);
-        req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+        req.getRequestDispatcher("/jsp/erreur.jsp").forward(req, resp);
     }
 }

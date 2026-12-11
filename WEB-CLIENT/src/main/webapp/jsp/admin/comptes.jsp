@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <%
     Vector<Utilisateur> utilisateurs = (Vector<Utilisateur>) request.getAttribute("utilisateurs");
     Vector<Centre> centres = (Vector<Centre>) request.getAttribute("centres");
@@ -103,4 +103,4 @@
         </tbody>
     </table>
 </div>
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

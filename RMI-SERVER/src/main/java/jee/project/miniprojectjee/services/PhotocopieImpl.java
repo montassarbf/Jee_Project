@@ -46,9 +46,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return compteurId++;
     }
 
-    // =====================================================================
-    //  Données de démonstration
-    // =====================================================================
     private void initialiserDonnees() {
         try {
             utilisateurs.add(new SuperAdministrateur(nouvelId(), "Admin", "Super", "admin@photocopie.tn", "70000000",
@@ -67,7 +64,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             Client ahmed = inscrireClient("Gharbi", "Ahmed", "client1@photocopie.tn", "98111111", "client123");
             Client sarra = inscrireClient("Mejri", "Sarra", "client2@photocopie.tn", "98222222", "client123");
             Employe karim = listerEmployes(mon).get(0);
-            // Travail composite (lignes normale + urgente), validé, partiellement payé
             Vector<LigneTravail> lignes = new Vector<LigneTravail>();
             lignes.add(new LigneTravail("Impression A4 recto - 100 pages", 100, 0.100, Priorite.NORMALE));
             lignes.add(new LigneTravail("Reliure du mémoire", 1, 5.000, Priorite.URGENTE));
@@ -75,7 +71,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             validerTravail(t1.getId(), karim.getId(), new Vector<Double>());
             enregistrerPaiement(t1.getId(), karim.getId(), 0, 5.000, "ESPECES");
 
-            // Travail simple entièrement payé -> terminé, score de fidélité mis à jour
             Travail t2 = creerTravailSimple(karim.getId(), sarra.getId(), "Photocopie de cours", 50, 0.100, 0, "ESPECES");
             validerTravail(t2.getId(), karim.getId(), new Vector<Double>());
             enregistrerPaiement(t2.getId(), karim.getId(), 0, 5.000, "ESPECES");
@@ -84,9 +79,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         }
     }
 
-    // =====================================================================
-    //  Méthodes de recherche internes
-    // =====================================================================
     private Utilisateur trouverUtilisateur(long id) throws MetierException {
         for (Utilisateur u : utilisateurs) {
             if (u.getId() == id) {
@@ -138,8 +130,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return (Responsable) u;
     }
 
-    // Vérifie le format de l'e-mail et qu'il n'est pas déjà utilisé (idIgnore = compte en cours de modification)
-    // Retourne l'e-mail nettoyé (minuscules)
     private String verifierEmail(String email, long idIgnore) throws MetierException {
         if (vide(email)) {
             throw new MetierException("L'adresse e-mail est obligatoire.");
@@ -160,7 +150,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return mail;
     }
 
-    // Vérifie que le numéro de téléphone contient exactement 8 chiffres
     private String verifierTelephone(String telephone) throws MetierException {
         if (vide(telephone)) {
             throw new MetierException("Le numéro de téléphone est obligatoire.");
@@ -172,7 +161,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return tel;
     }
 
-    // Date -> "yyyy-MM-dd"
     private String jour(Date date) {
         return new SimpleDateFormat("yyyy-MM-dd").format(date);
     }
@@ -181,7 +169,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return s == null || s.trim().isEmpty();
     }
 
-    // Vérifie les champs communs à tous les comptes et retourne l'e-mail nettoyé
     private String verifierCompte(String nom, String prenom, String email, String mdp) throws MetierException {
         if (vide(nom) || vide(prenom)) {
             throw new MetierException("Le nom et le prénom sont obligatoires.");
@@ -197,7 +184,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return "TRV-" + centre.getCode() + "-" + String.format("%04d", centre.prochainIdTravail());
     }
 
-    // Règle : un client qui a un travail non soldé ne peut pas en recevoir un nouveau
     private void verifierClientSansImpaye(Client client) throws MetierException {
         for (Travail t : travaux) {
             if (t.getClient().getId() == client.getId() && t.estImpaye()) {
@@ -207,9 +193,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         }
     }
 
-    // =====================================================================
-    //  Authentification / inscription
-    // =====================================================================
     public Utilisateur authentifier(String email, String mdp, String role) throws RemoteException, MetierException {
         if (email == null || mdp == null || role == null) {
             throw new MetierException("E-mail, mot de passe ou rôle incorrect.");
@@ -235,9 +218,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return c;
     }
 
-    // =====================================================================
-    //  Super administrateur
-    // =====================================================================
     public Vector<Centre> listerCentres() throws RemoteException {
         return new Vector<Centre>(centres);
     }
@@ -343,7 +323,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             throw new MetierException("Le mot de passe doit contenir au moins 6 caractères.");
         }
 
-        // changement de centre (responsable ou employé seulement) : on contrôle avant de modifier
         Centre nouveauCentre = null;
         if (centreId > 0 && (u instanceof Responsable || u instanceof Employe)) {
             nouveauCentre = trouverCentre(centreId);
@@ -398,9 +377,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return rapport;
     }
 
-    // =====================================================================
-    //  Responsable de centre
-    // =====================================================================
     public Vector<Employe> listerEmployes(long centreId) throws RemoteException {
         Vector<Employe> resultat = new Vector<Employe>();
         for (Utilisateur u : utilisateurs) {
@@ -443,7 +419,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return resultat;
     }
 
-    // Recherche (ou crée) la caisse d'un centre pour un jour donné puis la recalcule
     private CaisseJournaliere trouverCaisse(Centre centre, String jour) throws MetierException {
         CaisseJournaliere caisse = null;
         for (CaisseJournaliere c : caisses) {
@@ -494,9 +469,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         trouverCaisse(trouverCentre(centreId), jour).verifier(r);
     }
 
-    // =====================================================================
-    //  Employé
-    // =====================================================================
     public Vector<Client> listerClients() throws RemoteException {
         Vector<Client> resultat = new Vector<Client>();
         for (Utilisateur u : utilisateurs) {
@@ -557,7 +529,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return t;
     }
 
-    // Prépaiement optionnel à la création (fait avant d'ajouter le travail : s'il est refusé, rien n'est créé)
     private void enregistrerPrepaiement(Travail t, double montant, String mode) throws MetierException {
         if (montant < 0) {
             throw new MetierException("Le prépaiement ne peut pas être négatif.");
@@ -572,7 +543,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         }
     }
 
-    // Enregistre un paiement sur un travail et met à jour le score de fidélité si le travail devient terminé
     private void appliquerPaiement(Travail t, int numeroLigne, double montant, String mode)
             throws MetierException {
         ModePaiement modePaiement;
@@ -590,7 +560,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         }
     }
 
-    // Vérifie que l'employé travaille dans le centre du travail
     private Travail trouverTravailDeEmploye(long travailId, long employeId) throws MetierException {
         Employe e = trouverEmploye(employeId);
         Travail t = trouverTravail(travailId);
@@ -600,8 +569,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return t;
     }
 
-    // L'employé valide un travail. Pour une demande du client (employe == null), il doit d'abord saisir
-    // le prix unitaire : 1 prix pour un travail simple, 1 prix par ligne (dans l'ordre) pour un composite.
     public void validerTravail(long travailId, long employeId, Vector<Double> tarifs)
             throws RemoteException, MetierException {
         Employe employe = trouverEmploye(employeId);
@@ -611,7 +578,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         }
         boolean demandeClient = (t.getEmploye() == null);
 
-        // 1) on vérifie les prix avant de modifier quoi que ce soit
         if (demandeClient) {
             int attendu = 1;
             if (t instanceof TravailComposite) {
@@ -627,10 +593,8 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             }
         }
 
-        // 2) validation (refusée si le travail est annulé)
         t.valider(employe);
 
-        // 3) on enregistre les prix
         if (demandeClient) {
             if (t instanceof TravailComposite) {
                 Vector<LigneTravail> lignes = ((TravailComposite) t).getLignes();
@@ -661,7 +625,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
             throw new MetierException("Le travail doit d'abord être validé par l'employé.");
         }
         ligne.demarrerTraitement();
-        // le travail passe aussi "en cours" quand sa première ligne démarre
         if (t.getStatut() == StatutTravail.EN_ATTENTE || t.getStatut() == StatutTravail.PARTIELLEMENT_PAYE) {
             t.demarrerTraitement();
         }
@@ -683,14 +646,11 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         t.annulerParEmploye();
     }
 
-    // =====================================================================
-    //  Travaux
-    // =====================================================================
     public Vector<Travail> listerTravauxCentre(long centreId) throws RemoteException {
         Vector<Travail> resultat = new Vector<Travail>();
         for (Travail t : travaux) {
             if (t.getCentre().getId() == centreId) {
-                resultat.add(0, t); // les plus récents en premier
+                resultat.add(0, t);
             }
         }
         return resultat;
@@ -710,9 +670,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         return trouverTravail(travailId);
     }
 
-    // =====================================================================
-    //  Client
-    // =====================================================================
     public Travail demanderTravail(long clientId, long centreId, String description, int quantite)
             throws RemoteException, MetierException {
         Client client = trouverClient(clientId);
@@ -730,13 +687,11 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
 
         long id = nouvelId();
         Travail t = new TravailSimple(id, genererReference(centre), description.trim(), client, centre, null,
-                quantite, 0); // le prix unitaire sera fixé par l'employé à la validation
+                quantite, 0);
         travaux.add(t);
         return t;
     }
 
-    // Le client demande un travail composite : il choisit la description, la quantité et la priorité de
-    // chaque ligne ; le tarif est fixé par le serveur (tarif par défaut, +50 % pour une ligne urgente)
     public Travail demanderTravailComposite(long clientId, long centreId, String description,
                                             Vector<LigneTravail> lignes) throws RemoteException, MetierException {
         Client client = trouverClient(clientId);
@@ -761,7 +716,6 @@ public class PhotocopieImpl extends UnicastRemoteObject implements IPhotocopie {
         TravailComposite t = new TravailComposite(id, genererReference(centre), description.trim(), client,
                 centre, null);
         for (LigneTravail l : lignes) {
-            // le client ne fixe pas les prix : tarif 0 en attendant la validation par l'employé
             t.ajouterLigne(new LigneTravail(l.getDescription().trim(), l.getQuantite(), 0, l.getPriorite()));
         }
         travaux.add(t);

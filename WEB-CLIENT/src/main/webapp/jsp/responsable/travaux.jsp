@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <% Vector<Travail> travaux = (Vector<Travail>) request.getAttribute("travaux"); %>
 <h1 class="page-title">Travaux du centre <%= ((((Responsable) user).getCentre().getNom()) == null ? "" : String.valueOf((((Responsable) user).getCentre().getNom())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></h1>
 <p class="page-sub">Suivez les travaux du centre. La validation est faite par les employés.</p>
@@ -29,4 +29,4 @@
     </table>
     <% } %>
 </div>
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

@@ -22,7 +22,6 @@ public class CaisseJournaliere implements Serializable {
         this.date = date;
     }
 
-    // Recalcule la caisse à partir des paiements du jour
     public void recalculer(Vector<Paiement> paiementsDuJour, double totalTravauxTermines) {
         this.paiements = paiementsDuJour;
         this.totalTravauxTermines = arrondir(totalTravauxTermines);
@@ -31,7 +30,6 @@ public class CaisseJournaliere implements Serializable {
             total = total + p.getMontant();
         }
         this.totalEncaisse = arrondir(total);
-        // si de nouveaux paiements arrivent après la vérification, la caisse redevient "non vérifiée"
         if (statut == StatutCaisse.VERIFIEE && Math.abs(totalEncaisse - montantVerifie) > 0.0005) {
             statut = StatutCaisse.OUVERTE;
         }
@@ -75,7 +73,6 @@ public class CaisseJournaliere implements Serializable {
         return paiements;
     }
 
-    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
     private static double arrondir(double valeur) {
         return Math.round(valeur * 1000.0) / 1000.0;
     }

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <%
     Vector<Employe> employes = (Vector<Employe>) request.getAttribute("employes");
     String nomSaisi = (String) request.getAttribute("formNom");
@@ -52,4 +52,4 @@
     </table>
     <% } %>
 </div>
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

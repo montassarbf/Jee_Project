@@ -1,6 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
 <%
-    // Variables communes à toutes les pages du tableau de bord
     Utilisateur user = (Utilisateur) request.getAttribute("user");
     String chemin = (String) request.getAttribute("chemin");
     String pageActive = (String) request.getAttribute("page");
@@ -22,7 +21,6 @@
                 {"fidelite", "Fidélité"} };
     }
 
-    // messages affichés une seule fois (envoyés par les servlets après une action)
     String flashError = (String) session.getAttribute("flashError");
     String flashSuccess = (String) session.getAttribute("flashSuccess");
     String requestError = (String) request.getAttribute("error");

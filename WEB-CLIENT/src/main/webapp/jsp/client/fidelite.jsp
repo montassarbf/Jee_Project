@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <% CompteFidelite compte = (CompteFidelite) request.getAttribute("compte"); %>
 <h1 class="page-title">Mon score de fidélité</h1>
 <p class="page-sub">Vous gagnez 10 points par dinar payé, dès qu'un travail est entièrement payé.</p>
@@ -30,4 +30,4 @@
     </table>
     <% } %>
 </div>
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

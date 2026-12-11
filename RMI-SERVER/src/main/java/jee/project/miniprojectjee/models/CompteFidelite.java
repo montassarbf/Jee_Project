@@ -14,7 +14,6 @@ public class CompteFidelite implements Serializable {
         return score;
     }
 
-    // Niveau calculé à partir du score
     public NiveauFidelite getNiveau() {
         if (score >= 500) {
             return NiveauFidelite.OR;
@@ -25,7 +24,6 @@ public class CompteFidelite implements Serializable {
         return NiveauFidelite.BRONZE;
     }
 
-    // 10 points par dinar payé pour un travail terminé
     public void crediter(Travail travail) {
         int points = (int) Math.round(travail.getMontantTot() * 10);
         if (points < 1) {

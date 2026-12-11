@@ -80,7 +80,7 @@ public class AdminServlet extends HttpServlet {
                 jsp = "centres";
                 break;
             }
-            req.getRequestDispatcher("/WEB-INF/jsp/admin/" + jsp + ".jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/admin/" + jsp + ".jsp").forward(req, resp);
         } catch (MetierException e) {
             afficherErreur(req, resp, e.getMessage());
         } catch (Exception e) {
@@ -277,12 +277,12 @@ public class AdminServlet extends HttpServlet {
             }
             req.setAttribute("page", page);
             req.setAttribute("error", message);
-            jsp = "/WEB-INF/jsp/admin/" + page + ".jsp";
+            jsp = "/jsp/admin/" + page + ".jsp";
             req.getRequestDispatcher(jsp).forward(req, resp);
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur lors de la réaffichage du formulaire", e);
             req.setAttribute("erreurMessage", message);
-            req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/erreur.jsp").forward(req, resp);
         }
     }
 
@@ -311,7 +311,7 @@ public class AdminServlet extends HttpServlet {
     private void afficherErreur(HttpServletRequest req, HttpServletResponse resp, String message)
             throws ServletException, IOException {
         req.setAttribute("erreurMessage", message);
-        req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+        req.getRequestDispatcher("/jsp/erreur.jsp").forward(req, resp);
     }
 
     private Utilisateur verifierSession(HttpServletRequest req, HttpServletResponse resp) throws IOException {

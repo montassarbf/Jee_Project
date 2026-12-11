@@ -28,7 +28,7 @@ public class AuthRoutingTest {
 
         servlet.doGet(request(new HashMap<String, String>(), forwardedPath, forwarded, null), response(new String[1]));
 
-        assertEquals("/WEB-INF/jsp/auth/login.jsp", forwardedPath[0]);
+        assertEquals("/jsp/auth/login.jsp", forwardedPath[0]);
         assertTrue(forwarded[0]);
     }
 
@@ -41,7 +41,7 @@ public class AuthRoutingTest {
         servlet.doGet(request(new HashMap<String, String>(), forwardedPath, forwarded, null),
                 response(new String[1]));
 
-        assertEquals("/WEB-INF/jsp/auth/register.jsp", forwardedPath[0]);
+        assertEquals("/jsp/auth/register.jsp", forwardedPath[0]);
         assertTrue(forwarded[0]);
     }
 
@@ -77,22 +77,23 @@ public class AuthRoutingTest {
 
         new RegisterServlet().doPost(request(parameters, forwardedPath, forwarded, session()), response(redirect));
 
-        assertEquals("/WEB-INF/jsp/auth/register.jsp", forwardedPath[0]);
+        assertEquals("/jsp/auth/register.jsp", forwardedPath[0]);
         assertTrue(forwarded[0]);
         assertEquals(null, redirect[0]);
     }
 
     @Test
-    public void authenticationJspFilesAreOnlyUnderWebInf() throws IOException {
+    public void jspFilesAreUnderPublicJspDirectory() throws IOException {
         Path webapp = Path.of("src/main/webapp");
         assertFalse(Files.exists(webapp.resolve("login.jsp")));
         assertFalse(Files.exists(webapp.resolve("register.jsp")));
-        assertTrue(Files.exists(webapp.resolve("WEB-INF/jsp/auth/login.jsp")));
-        assertTrue(Files.exists(webapp.resolve("WEB-INF/jsp/auth/register.jsp")));
+        assertTrue(Files.exists(webapp.resolve("jsp/auth/login.jsp")));
+        assertTrue(Files.exists(webapp.resolve("jsp/auth/register.jsp")));
+        assertFalse(Files.exists(webapp.resolve("WEB-INF").resolve("jsp")));
         assertTrue(Files.readString(webapp.resolve("WEB-INF/web.xml")).contains("<welcome-file>login</welcome-file>"));
         try (Stream<Path> paths = Files.walk(webapp)) {
             assertTrue(paths.filter(path -> path.toString().endsWith(".jsp"))
-                    .allMatch(path -> path.startsWith(webapp.resolve("WEB-INF"))));
+                    .allMatch(path -> path.startsWith(webapp.resolve("jsp"))));
         }
     }
 

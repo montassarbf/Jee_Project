@@ -1,5 +1,4 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- Nécessite : Travail travail, boolean agirLignes (true pour l'employé : bouton "Démarrer") --%>
 <% if (travail instanceof TravailComposite) { TravailComposite tc = (TravailComposite) travail; %>
 <h2 class="section-title">Lignes du travail <span class="muted" style="font-weight:400">(les lignes urgentes sont traitées en priorité)</span></h2>
 <div class="table-wrap">

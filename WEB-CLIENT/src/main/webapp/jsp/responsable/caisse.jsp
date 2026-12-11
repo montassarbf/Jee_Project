@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <%
     CaisseJournaliere caisse = (CaisseJournaliere) request.getAttribute("caisse");
     String jour = (String) request.getAttribute("jour");
@@ -19,7 +19,6 @@
     for (Paiement p : paiements) {
         totalFiltre += p.getMontant();
     }
-    // lien de téléchargement : mêmes filtres que ceux affichés
     String lienCsv = chemin + "/caisse?format=csv&du=" + java.net.URLEncoder.encode(du, "UTF-8")
             + "&au=" + java.net.URLEncoder.encode(au, "UTF-8")
             + "&mode=" + java.net.URLEncoder.encode(modeFiltre, "UTF-8")
@@ -141,4 +140,4 @@
     <% } %>
 </div>
 
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

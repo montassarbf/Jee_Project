@@ -1,6 +1,5 @@
 package jee.project.miniprojectjee.models;
 
-// Travail sans lignes détaillées : une description générale et un tarif global
 public class TravailSimple extends Travail {
 
     private static final long serialVersionUID = 1L;

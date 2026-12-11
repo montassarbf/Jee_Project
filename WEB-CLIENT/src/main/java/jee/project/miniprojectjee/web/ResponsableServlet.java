@@ -98,7 +98,7 @@ public class ResponsableServlet extends HttpServlet {
                 jsp = "travaux";
                 break;
             }
-            req.getRequestDispatcher("/WEB-INF/jsp/responsable/" + jsp + ".jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/responsable/" + jsp + ".jsp").forward(req, resp);
         } catch (MetierException e) {
             afficherErreur(req, resp, e.getMessage());
         } catch (Exception e) {
@@ -173,7 +173,7 @@ public class ResponsableServlet extends HttpServlet {
             req.setAttribute("formEmail", texte(req, "email"));
             req.setAttribute("formTelephone", texte(req, "telephone"));
             req.setAttribute("error", message);
-            req.getRequestDispatcher("/WEB-INF/jsp/responsable/employes.jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/responsable/employes.jsp").forward(req, resp);
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur lors du réaffichage du formulaire employé", e);
             afficherErreur(req, resp, message);
@@ -333,6 +333,6 @@ public class ResponsableServlet extends HttpServlet {
     private void afficherErreur(HttpServletRequest req, HttpServletResponse resp, String message)
             throws ServletException, IOException {
         req.setAttribute("erreurMessage", message);
-        req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+        req.getRequestDispatcher("/jsp/erreur.jsp").forward(req, resp);
     }
 }

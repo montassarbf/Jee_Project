@@ -2,7 +2,6 @@ package jee.project.miniprojectjee.models;
 
 import java.io.Serializable;
 
-// Ligne du rapport consolidé du super administrateur
 public class RapportCentre implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -52,7 +51,6 @@ public class RapportCentre implements Serializable {
         return arrondir(totalFacture - totalEncaisse);
     }
 
-    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
     private static double arrondir(double valeur) {
         return Math.round(valeur * 1000.0) / 1000.0;
     }

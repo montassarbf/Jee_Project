@@ -24,7 +24,6 @@ public interface IPhotocopie extends Remote {
     Client inscrireClient(String nom, String prenom, String email, String telephone, String mdp)
             throws RemoteException, MetierException;
 
-    // ---------- Super administrateur ----------
     Vector<Centre> listerCentres() throws RemoteException;
 
     void creerCentre(String code, String nom, String ville, String adresse, String telephone)
@@ -46,13 +45,11 @@ public interface IPhotocopie extends Remote {
 
     void changerEtatCompte(long utilisateurId) throws RemoteException, MetierException;
 
-    // modifie un compte (mdp vide = inchangé ; centreId <= 0 = centre inchangé, utile pour responsable/employé)
     void modifierCompte(long utilisateurId, String nom, String prenom, String email, String telephone, String mdp,
             long centreId) throws RemoteException, MetierException;
 
     Vector<RapportCentre> rapportGlobal() throws RemoteException;
 
-    // ---------- Responsable de centre ----------
     Vector<Employe> listerEmployes(long centreId) throws RemoteException;
 
     void creerEmploye(long centreId, String nom, String prenom, String email, String telephone, String mdp)
@@ -66,24 +63,18 @@ public interface IPhotocopie extends Remote {
 
     void verifierCaisse(long centreId, String jour, long responsableId) throws RemoteException, MetierException;
 
-    // ---------- Employé ----------
     Vector<Client> listerClients() throws RemoteException;
 
-    // prepaiement : montant versé à la création (0 = aucun prépaiement), payé avec le mode indiqué
     Travail creerTravailSimple(long employeId, long clientId, String description, int quantite, double tarifUnitaire,
             double prepaiement, String modePrepaiement) throws RemoteException, MetierException;
 
     Travail creerTravailComposite(long employeId, long clientId, String description, Vector<LigneTravail> lignes,
             double prepaiement, String modePrepaiement) throws RemoteException, MetierException;
 
-    // remet au client un travail entièrement payé (état « Livré »)
     void livrerTravail(long travailId, long employeId) throws RemoteException, MetierException;
 
-    // annule un travail ; si le client avait déjà payé, un remboursement est enregistré
     void annulerTravailParEmploye(long travailId, long employeId) throws RemoteException, MetierException;
 
-    // tarifs : les prix unitaires saisis par l'employé pour une demande du client
-    // (1 prix pour un travail simple, 1 prix par ligne pour un composite) ; vide pour un travail créé par l'employé
     void validerTravail(long travailId, long employeId, Vector<Double> tarifs)
             throws RemoteException, MetierException;
 
@@ -91,18 +82,15 @@ public interface IPhotocopie extends Remote {
 
     void demarrerLigne(long travailId, int numeroLigne, long employeId) throws RemoteException, MetierException;
 
-    // numeroLigne = 0 : paiement sur l'ensemble du travail
     Travail enregistrerPaiement(long travailId, long employeId, int numeroLigne, double montant, String mode)
             throws RemoteException, MetierException;
 
-    // ---------- Travaux (employé, responsable, client) ----------
     Vector<Travail> listerTravauxCentre(long centreId) throws RemoteException;
 
     Vector<Travail> listerTravauxClient(long clientId) throws RemoteException;
 
     Travail getTravail(long travailId) throws RemoteException, MetierException;
 
-    // ---------- Client ----------
     Travail demanderTravail(long clientId, long centreId, String description, int quantite)
             throws RemoteException, MetierException;
 

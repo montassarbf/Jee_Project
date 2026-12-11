@@ -11,7 +11,7 @@ public class Paiement implements Serializable {
     private String reference;
     private String referenceTravail;
     private String nomClient;
-    private int numeroLigne; // 0 = paiement sur l'ensemble du travail
+    private int numeroLigne;
     private double montant;
     private ModePaiement mode;
     private Date date = new Date();
@@ -44,7 +44,6 @@ public class Paiement implements Serializable {
         return nomClient;
     }
 
-    // Un montant négatif correspond à un remboursement.
     public boolean estRemboursement() {
         return montant < 0;
     }

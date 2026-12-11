@@ -12,7 +12,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import jee.project.miniprojectjee.models.MetierException;
 
-// Seuls les clients peuvent s'inscrire eux-mêmes (les employés et responsables sont créés par leurs supérieurs)
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
 
@@ -22,7 +21,7 @@ public class RegisterServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.getRequestDispatcher("/WEB-INF/jsp/auth/register.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/auth/register.jsp").forward(request, response);
     }
 
     @Override
@@ -44,7 +43,6 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        // "Ahmed Gharbi" -> prénom = Ahmed, nom = Gharbi
         String prenom = fullName;
         String nom = fullName;
         int espace = fullName.indexOf(' ');
@@ -69,7 +67,7 @@ public class RegisterServlet extends HttpServlet {
     private void afficherErreur(HttpServletRequest request, HttpServletResponse response, String message)
             throws ServletException, IOException {
         request.setAttribute("error", message);
-        request.getRequestDispatcher("/WEB-INF/jsp/auth/register.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/auth/register.jsp").forward(request, response);
     }
 
     private static String valeur(String s) {

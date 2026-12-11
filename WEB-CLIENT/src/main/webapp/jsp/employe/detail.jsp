@@ -1,11 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
-<%@ include file="/WEB-INF/jsp/_header.jsp" %>
+<%@ include file="/jsp/_header.jsp" %>
 <%
     boolean agirLignes = true;
     boolean peutDemarrer = travail.estValide()
             && (travail.getStatut() == StatutTravail.EN_ATTENTE || travail.getStatut() == StatutTravail.PARTIELLEMENT_PAYE);
     boolean peutPayer = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE
-            && travail.getMontantTot() > 0; // pas de paiement tant que le prix n'est pas fixé
+            && travail.getMontantTot() > 0;
     boolean peutLivrer = travail.getStatut() == StatutTravail.TERMINE;
     boolean peutAnnuler = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE
             && travail.getMontantPaye() <= 0;
@@ -55,8 +55,8 @@
 </div>
 <% } %>
 
-<%@ include file="/WEB-INF/jsp/_travail_info.jsp" %>
-<%@ include file="/WEB-INF/jsp/_travail_lignes.jsp" %>
+<%@ include file="/jsp/_travail_info.jsp" %>
+<%@ include file="/jsp/_travail_lignes.jsp" %>
 
 <% if (peutPayer) { %>
 <div class="panel" style="margin-top:24px">
@@ -88,7 +88,7 @@
 </div>
 <% } %>
 
-<%@ include file="/WEB-INF/jsp/_travail_paiements.jsp" %>
+<%@ include file="/jsp/_travail_paiements.jsp" %>
 
 <% if (peutAnnuler) { %>
 <form method="post" action="<%= chemin %>" style="margin-top:22px"
@@ -98,4 +98,4 @@
     <button type="submit" class="btn-sm danger">Annuler ce travail</button>
 </form>
 <% } %>
-<%@ include file="/WEB-INF/jsp/_footer.jsp" %>
+<%@ include file="/jsp/_footer.jsp" %>

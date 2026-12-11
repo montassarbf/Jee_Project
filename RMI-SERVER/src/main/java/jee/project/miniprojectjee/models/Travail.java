@@ -17,7 +17,7 @@ public abstract class Travail implements Serializable {
     private Date dateLivraison;
     private Client client;
     private Centre centre;
-    private Employe employe; // null si le travail a été demandé directement par le client
+    private Employe employe;
     private Vector<Paiement> paiements = new Vector<Paiement>();
 
     public Travail(long id, String reference, String description, Client client, Centre centre, Employe employe) {
@@ -29,21 +29,17 @@ public abstract class Travail implements Serializable {
         this.employe = employe;
     }
 
-    // Chaque type de travail calcule son montant total
     protected abstract double calculerMontantTot();
 
-    // Les travaux composites passent leurs lignes à "terminé"
     protected void terminerLignes() {
     }
 
-    // Contrôle propre au type de travail (un travail simple n'a pas de lignes)
     protected void controlerPaiement(Paiement paiement) throws MetierException {
         if (paiement.getNumeroLigne() != 0) {
             throw new MetierException("Ce travail simple n'a pas de lignes.");
         }
     }
 
-    // Répartit le paiement sur une ligne (travail composite seulement)
     protected void affecterPaiement(Paiement paiement) {
     }
 
@@ -63,7 +59,6 @@ public abstract class Travail implements Serializable {
         return arrondir(getMontantTot() - getMontantPaye());
     }
 
-    // Terminé = entièrement payé (un travail livré est forcément terminé)
     public boolean estTermine() {
         return statut == StatutTravail.TERMINE || statut == StatutTravail.LIVRE;
     }
@@ -72,7 +67,6 @@ public abstract class Travail implements Serializable {
         return dateValidation != null;
     }
 
-    // Un travail est "impayé" tant qu'il n'est ni terminé (ou livré) ni annulé
     public boolean estImpaye() {
         return !estTermine() && statut != StatutTravail.ANNULE;
     }
@@ -104,7 +98,6 @@ public abstract class Travail implements Serializable {
         statut = StatutTravail.ANNULE;
     }
 
-    // Remet le travail terminé (entièrement payé) au client
     public void livrer() throws MetierException {
         if (statut == StatutTravail.LIVRE) {
             throw new MetierException("Ce travail est déjà livré.");
@@ -116,7 +109,6 @@ public abstract class Travail implements Serializable {
         dateLivraison = new Date();
     }
 
-    // Annulation par l'employé : possible uniquement avant tout paiement.
     public void annulerParEmploye() throws MetierException {
         if (statut == StatutTravail.ANNULE) {
             throw new MetierException("Ce travail est déjà annulé.");
@@ -130,7 +122,6 @@ public abstract class Travail implements Serializable {
         statut = StatutTravail.ANNULE;
     }
 
-    // Enregistre un paiement ; si le solde arrive à 0, le travail est automatiquement terminé
     public void enregistrerPaiement(Paiement paiement) throws MetierException {
         if (statut == StatutTravail.ANNULE) {
             throw new MetierException("Ce travail est annulé.");
@@ -200,10 +191,8 @@ public abstract class Travail implements Serializable {
         return paiements;
     }
 
-    // "SIMPLE" ou "COMPOSITE" (utilisé par les pages JSP)
     public abstract String getType();
 
-    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
     protected static double arrondir(double valeur) {
         return Math.round(valeur * 1000.0) / 1000.0;
     }

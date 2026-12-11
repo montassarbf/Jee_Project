@@ -26,7 +26,6 @@ public class Centre implements Serializable {
         this.telephone = telephone;
     }
 
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

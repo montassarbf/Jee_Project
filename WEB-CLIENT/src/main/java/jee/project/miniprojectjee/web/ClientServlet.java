@@ -74,7 +74,7 @@ public class ClientServlet extends HttpServlet {
                 jsp = "travaux";
                 break;
             }
-            req.getRequestDispatcher("/WEB-INF/jsp/client/" + jsp + ".jsp").forward(req, resp);
+            req.getRequestDispatcher("/jsp/client/" + jsp + ".jsp").forward(req, resp);
         } catch (MetierException e) {
             afficherErreur(req, resp, e.getMessage());
         } catch (Exception e) {
@@ -204,6 +204,6 @@ public class ClientServlet extends HttpServlet {
     private void afficherErreur(HttpServletRequest req, HttpServletResponse resp, String message)
             throws ServletException, IOException {
         req.setAttribute("erreurMessage", message);
-        req.getRequestDispatcher("/WEB-INF/jsp/erreur.jsp").forward(req, resp);
+        req.getRequestDispatcher("/jsp/erreur.jsp").forward(req, resp);
     }
 }

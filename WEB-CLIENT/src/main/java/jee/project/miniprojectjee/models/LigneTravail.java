@@ -21,7 +21,6 @@ public class LigneTravail implements Serializable {
         this.priorite = priorite;
     }
 
-    // Une ligne urgente utilise la tarification urgente (+50 %), sinon la tarification standard
     private StrategieTarification choisirStrategie() {
         if (priorite == Priorite.URGENTE) {
             return new TarificationUrgente(1.5);
@@ -102,7 +101,6 @@ public class LigneTravail implements Serializable {
         return montantPaye;
     }
 
-    // Arrondi à 3 décimales (le dinar tunisien a des millimes)
     private static double arrondir(double valeur) {
         return Math.round(valeur * 1000.0) / 1000.0;
     }

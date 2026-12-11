@@ -22,7 +22,7 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.getRequestDispatcher("/WEB-INF/jsp/auth/login.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/auth/login.jsp").forward(request, response);
     }
 
     @Override
@@ -35,7 +35,6 @@ public class LoginServlet extends HttpServlet {
 
         try {
             Utilisateur user = RmiClient.getService().authentifier(email, password, role);
-            // on démarre une nouvelle session pour l'utilisateur connecté
             if (request.getSession(false) != null) {
                 request.getSession(false).invalidate();
             }

@@ -23,7 +23,6 @@ public abstract class Utilisateur implements Serializable {
         this.mdp = mdp;
     }
 
-    // Rôle utilisé par la page de connexion : CLIENT, EMPLOYEE, RESPONSABLE_CENTRE, SUPER_ADMIN
     public abstract String getRole();
 
     public boolean verifMDP(String mdp) {
