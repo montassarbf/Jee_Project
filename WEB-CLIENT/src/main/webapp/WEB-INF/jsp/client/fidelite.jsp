@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <% CompteFidelite compte = (CompteFidelite) request.getAttribute("compte"); %>
 <h1 class="page-title">Mon score de fidélité</h1>
@@ -21,8 +21,8 @@
         <tbody>
         <% for (MouvementFidelite m : compte.getMouvements()) { %>
         <tr>
-            <td><%= Util.date(m.getDateMvt()) %></td>
-            <td><%= Util.esc(m.getReferenceTravail()) %></td>
+            <td><%= ((m.getDateMvt()) == null ? "-" : new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format((m.getDateMvt()))) %></td>
+            <td><%= ((m.getReferenceTravail()) == null ? "" : String.valueOf((m.getReferenceTravail())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></td>
             <td class="num">+ <%= m.getPoints() %></td>
         </tr>
         <% } %>

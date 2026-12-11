@@ -1,6 +1,12 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
-<% Vector<Client> clients = (Vector<Client>) request.getAttribute("clients"); %>
+<%
+    Vector<Client> clients = (Vector<Client>) request.getAttribute("clients");
+    String formNom = (String) request.getAttribute("formNom");
+    String formPrenom = (String) request.getAttribute("formPrenom");
+    String formEmail = (String) request.getAttribute("formEmail");
+    String formTelephone = (String) request.getAttribute("formTelephone");
+%>
 <% String clientChoisi = request.getParameter("clientId"); %>
 <h1 class="page-title">Enregistrer un travail</h1>
 <p class="page-sub">Un client ayant un travail non soldé ne peut pas recevoir un nouveau travail.</p>
@@ -20,7 +26,7 @@
                 <select name="clientId" required>
                     <option value="" disabled <%= clientChoisi == null ? "selected" : "" %>>Choisir un client</option>
                     <% for (Client c : clients) { %>
-                    <option value="<%= c.getId() %>" <%= String.valueOf(c.getId()).equals(clientChoisi) ? "selected" : "" %>><%= Util.esc(c.getNomComplet()) %> — <%= Util.esc(c.getEmail()) %></option>
+                    <option value="<%= c.getId() %>" <%= String.valueOf(c.getId()).equals(clientChoisi) ? "selected" : "" %>><%= ((c.getNomComplet()) == null ? "" : String.valueOf((c.getNomComplet())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %> — <%= ((c.getEmail()) == null ? "" : String.valueOf((c.getEmail())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></option>
                     <% } %>
                 </select>
                 <button type="button" class="btn-sm btn-plus" id="btnNouveauClient" title="Ajouter un nouveau client">+</button>
@@ -44,6 +50,7 @@
 
     <!-- Prépaiement facultatif -->
     <h2 class="section-title">Prépaiement <span class="muted" style="font-weight:400">(facultatif)</span></h2>
+    <p class="hint">Le prépaiement ne peut pas dépasser 50 % du montant total du travail.</p>
     <div class="form-grid">
         <div class="field"><label>Montant versé maintenant (DT)</label><input type="text" name="prepaiement" placeholder="Laisser vide si aucun prépaiement"></div>
         <div class="field"><label>Mode de paiement</label>
@@ -63,10 +70,10 @@
     <form method="post" action="<%= chemin %>">
         <input type="hidden" name="action" value="creerClient">
         <h2 class="section-title" style="margin-top:0">Nouveau client</h2>
-        <div class="field"><label>Nom</label><input type="text" name="nom" required></div>
-        <div class="field"><label>Prénom</label><input type="text" name="prenom" required></div>
-        <div class="field"><label>E-mail</label><input type="email" name="email" required></div>
-        <div class="field"><label>Téléphone</label><input type="text" name="telephone"></div>
+        <div class="field"><label>Nom</label><input type="text" name="nom" required value="<%= formNom == null ? "" : ((formNom) == null ? "" : String.valueOf((formNom)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %>"></div>
+        <div class="field"><label>Prénom</label><input type="text" name="prenom" required value="<%= formPrenom == null ? "" : ((formPrenom) == null ? "" : String.valueOf((formPrenom)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %>"></div>
+        <div class="field"><label>E-mail</label><input type="email" name="email" required value="<%= formEmail == null ? "" : ((formEmail) == null ? "" : String.valueOf((formEmail)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %>"></div>
+        <div class="field"><label>Téléphone</label><input type="tel" name="telephone" required pattern="[0-9]{8}" maxlength="8" value="<%= formTelephone == null ? "" : ((formTelephone) == null ? "" : String.valueOf((formTelephone)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %>"></div>
         <div class="field"><label>Mot de passe provisoire (6 caractères minimum)</label><input type="text" name="mdp" minlength="6" required></div>
         <div class="form-actions">
             <button type="submit" class="btn-primary">Créer le client</button>
@@ -121,5 +128,8 @@
     document.getElementById('btnFermerClient').addEventListener('click', function () {
         dialogClient.close();
     });
+    if (<%= request.getAttribute("error") != null ? "true" : "false" %>) {
+        dialogClient.showModal();
+    }
 </script>
 <%@ include file="/WEB-INF/jsp/_footer.jsp" %>

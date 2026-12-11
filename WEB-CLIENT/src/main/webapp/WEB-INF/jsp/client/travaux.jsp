@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <%
     Vector<Travail> travaux = (Vector<Travail>) request.getAttribute("travaux");
@@ -14,13 +14,13 @@
         }
     }
 %>
-<h1 class="page-title">Bonjour <%= Util.esc(user.getPrenom()) %></h1>
+<h1 class="page-title">Bonjour <%= ((user.getPrenom()) == null ? "" : String.valueOf((user.getPrenom())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></h1>
 <p class="page-sub">Suivez l'état de vos travaux, vos paiements et votre solde restant.</p>
 
 <div class="stats">
     <div class="stat"><span>Travaux en cours</span><strong><%= enCours %></strong></div>
-    <div class="stat cyan"><span>Total payé</span><strong><%= Util.dt(payeTotal) %></strong></div>
-    <div class="stat"><span>Solde restant</span><strong><%= Util.dt(soldeTotal) %></strong></div>
+    <div class="stat cyan"><span>Total payé</span><strong><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (payeTotal)) %></strong></div>
+    <div class="stat"><span>Solde restant</span><strong><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (soldeTotal)) %></strong></div>
 </div>
 
 <div class="table-wrap">
@@ -33,13 +33,13 @@
         <tbody>
         <% for (Travail t : travaux) { %>
         <tr>
-            <td><a class="ref" href="<%= chemin %>/detail/<%= t.getId() %>"><%= Util.esc(t.getReference()) %></a></td>
-            <td><%= Util.esc(t.getDescription()) %></td>
-            <td><%= Util.esc(t.getCentre().getNom()) %></td>
-            <td><%= Util.badge(t.getStatut()) %></td>
-            <td class="num"><%= Util.dt(t.getMontantTot()) %></td>
-            <td class="num"><%= Util.dt(t.getMontantPaye()) %></td>
-            <td class="num"><%= Util.dt(t.getSoldeRestant()) %></td>
+            <td><a class="ref" href="<%= chemin %>/detail/<%= t.getId() %>"><%= ((t.getReference()) == null ? "" : String.valueOf((t.getReference())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></a></td>
+            <td><%= ((t.getDescription()) == null ? "" : String.valueOf((t.getDescription())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></td>
+            <td><%= ((t.getCentre().getNom()) == null ? "" : String.valueOf((t.getCentre().getNom())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></td>
+            <td><%= "<span class=\"badge " + ((t.getStatut()) == StatutTravail.EN_ATTENTE ? "b-attente" : ((t.getStatut()) == StatutTravail.EN_COURS ? "b-cours" : ((t.getStatut()) == StatutTravail.PARTIELLEMENT_PAYE ? "b-partiel" : ((t.getStatut()) == StatutTravail.ENTIEREMENT_PAYE ? "b-paye" : ((t.getStatut()) == StatutTravail.TERMINE ? "b-termine" : ((t.getStatut()) == StatutTravail.LIVRE ? "b-livre" : "b-annule")))))) + "\">" + (t.getStatut()).getLabel() + "</span>" %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (t.getMontantTot())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (t.getMontantPaye())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (t.getSoldeRestant())) %></td>
             <td class="actions">
                 <a class="btn-sm ghost" href="<%= chemin %>/detail/<%= t.getId() %>">Détails</a>
                 <% if (t.getStatut() == StatutTravail.EN_ATTENTE && t.getMontantPaye() == 0) { %>

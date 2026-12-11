@@ -25,6 +25,7 @@
     // messages affichés une seule fois (envoyés par les servlets après une action)
     String flashError = (String) session.getAttribute("flashError");
     String flashSuccess = (String) session.getAttribute("flashSuccess");
+    String requestError = (String) request.getAttribute("error");
     session.removeAttribute("flashError");
     session.removeAttribute("flashSuccess");
 %>
@@ -55,15 +56,16 @@
             <% } %>
         </nav>
         <div class="userbox">
-            <div class="who"><%= Util.esc(user.getNomComplet()) %><small><%= Util.roleLabel(role) %></small></div>
+            <div class="who"><%= ((user.getNomComplet()) == null ? "" : String.valueOf((user.getNomComplet())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %><small><%= ("SUPER_ADMIN".equals((role)) ? "Super administrateur" : "RESPONSABLE_CENTRE".equals((role)) ? "Responsable de centre" : "EMPLOYEE".equals((role)) ? "Employé" : "Client") %></small></div>
             <a class="btn-outline" href="<%= ctx %>/logout">Déconnexion</a>
         </div>
     </header>
 
     <section class="app-content">
-        <% if (flashError != null || flashSuccess != null || request.getAttribute("error") != null) { %>
+        <% if (flashError != null || flashSuccess != null || requestError != null) { %>
         <div class="alert-wrap">
-            <% if (flashError != null) { %><div class="alert" role="alert"><%= Util.esc(flashError) %></div><% } %>
-            <% if (flashSuccess != null) { %><div class="alert ok" role="status"><%= Util.esc(flashSuccess) %></div><% } %>
+            <% if (flashError != null) { %><div class="alert" role="alert"><%= ((flashError) == null ? "" : String.valueOf((flashError)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></div><% } %>
+            <% if (flashSuccess != null) { %><div class="alert ok" role="status"><%= ((flashSuccess) == null ? "" : String.valueOf((flashSuccess)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></div><% } %>
+            <% if (requestError != null) { %><div class="alert" role="alert"><%= ((requestError) == null ? "" : String.valueOf((requestError)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></div><% } %>
         </div>
         <% } %>

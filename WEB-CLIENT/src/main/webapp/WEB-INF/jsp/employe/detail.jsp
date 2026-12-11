@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <%
     boolean agirLignes = true;
@@ -7,9 +7,10 @@
     boolean peutPayer = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE
             && travail.getMontantTot() > 0; // pas de paiement tant que le prix n'est pas fixé
     boolean peutLivrer = travail.getStatut() == StatutTravail.TERMINE;
-    boolean peutAnnuler = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE;
+    boolean peutAnnuler = !travail.estTermine() && travail.getStatut() != StatutTravail.ANNULE
+            && travail.getMontantPaye() <= 0;
 %>
-<h1 class="page-title">Travail <%= Util.esc(travail.getReference()) %></h1>
+<h1 class="page-title">Travail <%= ((travail.getReference()) == null ? "" : String.valueOf((travail.getReference())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></h1>
 <p class="page-sub"><a class="ref" href="<%= chemin %>/travaux">← Retour aux travaux</a></p>
 
 <% if (peutLivrer) { %>
@@ -40,7 +41,7 @@
         <div class="form-grid">
             <% if (travail instanceof TravailComposite) {
                 for (LigneTravail l : ((TravailComposite) travail).getLignes()) { %>
-            <div class="field"><label>Ligne <%= l.getNumero() %> — <%= Util.esc(l.getDescription()) %> (<%= l.getPriorite().getLabel() %>) : prix unitaire (DT)</label>
+            <div class="field"><label>Ligne <%= l.getNumero() %> — <%= ((l.getDescription()) == null ? "" : String.valueOf((l.getDescription())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %> (<%= l.getPriorite().getLabel() %>) : prix unitaire (DT)</label>
                 <input type="text" name="tarif" placeholder="Ex : 0.100" required></div>
             <%  }
             } else { %>
@@ -66,11 +67,11 @@
         <div class="form-grid">
             <div class="field"><label>Appliquer à</label>
                 <select name="numeroLigne">
-                    <option value="0">Ensemble du travail (solde : <%= Util.dt(travail.getSoldeRestant()) %>)</option>
+                    <option value="0">Ensemble du travail (solde : <%= String.format(java.util.Locale.FRANCE, "%.3f DT", (travail.getSoldeRestant())) %>)</option>
                     <% if (travail instanceof TravailComposite) {
                         for (LigneTravail l : ((TravailComposite) travail).getLignes()) {
                             if (l.getSoldeRestant() > 0) { %>
-                    <option value="<%= l.getNumero() %>">Ligne <%= l.getNumero() %> — <%= Util.esc(l.getDescription()) %> (reste <%= Util.dt(l.getSoldeRestant()) %>)</option>
+                    <option value="<%= l.getNumero() %>">Ligne <%= l.getNumero() %> — <%= ((l.getDescription()) == null ? "" : String.valueOf((l.getDescription())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %> (reste <%= String.format(java.util.Locale.FRANCE, "%.3f DT", (l.getSoldeRestant())) %>)</option>
                     <%      }
                         }
                     } %>
@@ -82,7 +83,7 @@
                 </select></div>
         </div>
         <button type="submit" class="btn-primary">Enregistrer le paiement</button>
-        <p class="hint">Quand le solde atteint 0, le travail passe automatiquement à « Terminé » et le score de fidélité du client est mis à jour.</p>
+        <p class="hint">Un paiement global est réparti automatiquement ligne par ligne, en commençant par la première ligne non soldée. Quand le solde atteint 0, le travail passe à « Terminé » et le score de fidélité du client est mis à jour.</p>
     </form>
 </div>
 <% } %>
@@ -91,7 +92,7 @@
 
 <% if (peutAnnuler) { %>
 <form method="post" action="<%= chemin %>" style="margin-top:22px"
-      onsubmit="return confirm('Annuler ce travail ?<%= travail.getMontantPaye() > 0 ? " Les paiements déjà reçus seront remboursés au client." : "" %>');">
+      onsubmit="return confirm('Annuler ce travail ?');">
     <input type="hidden" name="action" value="annulerTravail">
     <input type="hidden" name="travailId" value="<%= travail.getId() %>">
     <button type="submit" class="btn-sm danger">Annuler ce travail</button>

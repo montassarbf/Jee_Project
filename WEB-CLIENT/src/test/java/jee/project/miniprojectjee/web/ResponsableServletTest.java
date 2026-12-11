@@ -35,7 +35,7 @@ public class ResponsableServletTest {
 
         assertIds(filtrer(paiements, params("q", " CLIENT ")), 10L);
         assertIds(filtrer(paiements, params("q", "trv-sarra")), 11L);
-        assertIds(filtrer(paiements, params("q", "pay-42")), 42L);
+        assertIds(filtrer(paiements, params("q", "pay-test-0042")), 42L);
     }
 
     @Test
@@ -105,7 +105,7 @@ public class ResponsableServletTest {
 
     private static Paiement paiement(long id, String referenceTravail, String nomClient, ModePaiement mode, Date date,
             double montant) {
-        Paiement paiement = new Paiement(id, referenceTravail, nomClient, 0, montant, mode);
+        Paiement paiement = new Paiement(id, id, "TEST", referenceTravail, nomClient, 0, montant, mode);
         paiement.setDate(date);
         return paiement;
     }

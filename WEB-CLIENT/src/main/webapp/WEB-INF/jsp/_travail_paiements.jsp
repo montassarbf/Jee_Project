@@ -10,14 +10,14 @@
         <% for (Paiement p : travail.getPaiements()) { %>
         <tr>
             <td><%= p.getReference() %></td>
-            <td><%= Util.date(p.getDate()) %></td>
+            <td><%= ((p.getDate()) == null ? "-" : new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format((p.getDate()))) %></td>
             <td><%= p.getNumeroLigne() == 0 ? "Ensemble du travail" : "Ligne " + p.getNumeroLigne() %></td>
             <td><%= p.estRemboursement() ? "Remboursement" : p.getMode().getLabel() %></td>
-            <td class="num"><%= Util.dt(p.getMontant()) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (p.getMontant())) %></td>
         </tr>
         <% } %>
         </tbody>
-        <tfoot><tr><td colspan="4">Total payé — solde restant : <%= Util.dt(travail.getSoldeRestant()) %></td><td class="num"><%= Util.dt(travail.getMontantPaye()) %></td></tr></tfoot>
+        <tfoot><tr><td colspan="4">Total payé — solde restant : <%= String.format(java.util.Locale.FRANCE, "%.3f DT", (travail.getSoldeRestant())) %></td><td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (travail.getMontantPaye())) %></td></tr></tfoot>
     </table>
     <% } %>
 </div>

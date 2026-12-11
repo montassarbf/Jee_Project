@@ -31,12 +31,16 @@ public class RegisterServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String fullName = valeur(request.getParameter("fullName")).trim();
         String email = valeur(request.getParameter("email")).trim();
+        String telephone = valeur(request.getParameter("telephone")).trim();
         String password = valeur(request.getParameter("password"));
         String confirmPassword = valeur(request.getParameter("confirmPassword"));
 
+        request.setAttribute("fullName", fullName);
+        request.setAttribute("email", email);
+        request.setAttribute("telephone", telephone);
+
         if (!password.equals(confirmPassword)) {
-            request.getSession(true).setAttribute("error", "Les mots de passe ne correspondent pas.");
-            response.sendRedirect(request.getContextPath() + "/register");
+            afficherErreur(request, response, "Les mots de passe ne correspondent pas.");
             return;
         }
 
@@ -50,17 +54,22 @@ public class RegisterServlet extends HttpServlet {
         }
 
         try {
-            RmiClient.getService().inscrireClient(nom, prenom, email, "", password);
+            RmiClient.getService().inscrireClient(nom, prenom, email, telephone, password);
             request.getSession(true).setAttribute("success", "Compte créé. Vous pouvez maintenant vous connecter.");
             response.sendRedirect(request.getContextPath() + "/login");
         } catch (MetierException e) {
-            request.getSession(true).setAttribute("error", e.getMessage());
-            response.sendRedirect(request.getContextPath() + "/register");
+            afficherErreur(request, response, e.getMessage());
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Erreur RMI", e);
-            request.getSession(true).setAttribute("error", "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
-            response.sendRedirect(request.getContextPath() + "/register");
+            afficherErreur(request, response,
+                    "Impossible de contacter le serveur RMI. Vérifiez qu'il est démarré (port 1099).");
         }
+    }
+
+    private void afficherErreur(HttpServletRequest request, HttpServletResponse response, String message)
+            throws ServletException, IOException {
+        request.setAttribute("error", message);
+        request.getRequestDispatcher("/WEB-INF/jsp/auth/register.jsp").forward(request, response);
     }
 
     private static String valeur(String s) {

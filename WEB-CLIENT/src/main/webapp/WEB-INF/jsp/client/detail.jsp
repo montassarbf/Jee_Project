@@ -1,7 +1,7 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <% boolean agirLignes = false; %>
-<h1 class="page-title">Travail <%= Util.esc(travail.getReference()) %></h1>
+<h1 class="page-title">Travail <%= ((travail.getReference()) == null ? "" : String.valueOf((travail.getReference())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></h1>
 <p class="page-sub"><a class="ref" href="<%= chemin %>/travaux">← Retour à mes travaux</a></p>
 
 <%@ include file="/WEB-INF/jsp/_travail_info.jsp" %>

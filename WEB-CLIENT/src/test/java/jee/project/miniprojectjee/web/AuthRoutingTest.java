@@ -18,9 +18,6 @@ import javax.servlet.http.HttpSession;
 
 import org.junit.Test;
 
-import jee.project.miniprojectjee.models.Utilisateur;
-import jee.project.miniprojectjee.services.IPhotocopie;
-
 public class AuthRoutingTest {
 
     @Test
@@ -61,23 +58,28 @@ public class AuthRoutingTest {
     public void expiredSessionRedirectsToLoginRoute() throws Exception {
         String[] redirect = new String[1];
 
-        new ProtectedPageServlet().doGet(request(new HashMap<String, String>(), null, null, null), response(redirect));
+        new ClientServlet().doGet(request(new HashMap<String, String>(), null, null, null), response(redirect));
 
         assertEquals("/app/login", redirect[0]);
     }
 
     @Test
-    public void registrationValidationRedirectsBackToRegisterRoute() throws Exception {
+    public void registrationValidationForwardsBackToRegisterForm() throws Exception {
         Map<String, String> parameters = new HashMap<String, String>();
         parameters.put("fullName", "Test User");
         parameters.put("email", "test@example.com");
+        parameters.put("telephone", "12345678");
         parameters.put("password", "password1");
         parameters.put("confirmPassword", "password2");
         String[] redirect = new String[1];
+        String[] forwardedPath = new String[1];
+        boolean[] forwarded = new boolean[1];
 
-        new RegisterServlet().doPost(request(parameters, null, null, session()), response(redirect));
+        new RegisterServlet().doPost(request(parameters, forwardedPath, forwarded, session()), response(redirect));
 
-        assertEquals("/app/register", redirect[0]);
+        assertEquals("/WEB-INF/jsp/auth/register.jsp", forwardedPath[0]);
+        assertTrue(forwarded[0]);
+        assertEquals(null, redirect[0]);
     }
 
     @Test
@@ -141,32 +143,4 @@ public class AuthRoutingTest {
                 new Class<?>[] { HttpSession.class }, (proxy, method, args) -> null);
     }
 
-    private static class ProtectedPageServlet extends BaseServlet {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        protected String role() {
-            return "CLIENT";
-        }
-
-        @Override
-        protected String dossier() {
-            return "client";
-        }
-
-        @Override
-        protected String pageParDefaut() {
-            return "travaux";
-        }
-
-        @Override
-        protected String afficher(HttpServletRequest req, IPhotocopie service, Utilisateur user, String page) {
-            return page;
-        }
-
-        @Override
-        protected String traiter(HttpServletRequest req, IPhotocopie service, Utilisateur user, String action) {
-            return "";
-        }
-    }
 }

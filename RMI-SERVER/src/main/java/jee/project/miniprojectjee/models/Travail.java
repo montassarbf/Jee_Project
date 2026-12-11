@@ -116,17 +116,16 @@ public abstract class Travail implements Serializable {
         dateLivraison = new Date();
     }
 
-    // Annulation par l'employé : possible tant que le travail n'est pas terminé.
-    // Si le client a déjà payé, on enregistre un remboursement (paiement négatif) dans la caisse.
-    public void annulerParEmploye(Paiement remboursement) throws MetierException {
+    // Annulation par l'employé : possible uniquement avant tout paiement.
+    public void annulerParEmploye() throws MetierException {
         if (statut == StatutTravail.ANNULE) {
             throw new MetierException("Ce travail est déjà annulé.");
         }
         if (estTermine()) {
             throw new MetierException("Un travail entièrement payé ne peut plus être annulé.");
         }
-        if (remboursement != null) {
-            paiements.add(remboursement);
+        if (getMontantPaye() > 0) {
+            throw new MetierException("Un travail prépayé ou déjà payé ne peut plus être annulé.");
         }
         statut = StatutTravail.ANNULE;
     }

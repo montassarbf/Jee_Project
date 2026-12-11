@@ -14,6 +14,8 @@ public class Centre implements Serializable {
     private String adresse;
     private String telephone;
     private boolean actif = true;
+    private long compteurTravail = 0;
+    private long compteurPaiement = 0;
 
     public Centre(long id, String code, String nom, String ville, String adresse, String telephone) {
         this.id = id;
@@ -23,6 +25,7 @@ public class Centre implements Serializable {
         this.adresse = adresse;
         this.telephone = telephone;
     }
+
 
     @Override
     public boolean equals(Object o) {
@@ -37,6 +40,14 @@ public class Centre implements Serializable {
 
     public String getCode() {
         return code;
+    }
+
+    public long prochainIdTravail() {
+        return ++compteurTravail;
+    }
+
+    public long prochainIdPaiement() {
+        return ++compteurPaiement;
     }
 
     public String getNom() {

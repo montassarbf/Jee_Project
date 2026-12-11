@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,jee.project.miniprojectjee.web.Util,java.util.*" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" import="jee.project.miniprojectjee.models.*,java.util.*" %>
 <%@ include file="/WEB-INF/jsp/_header.jsp" %>
 <%
     Vector<RapportCentre> rapport = (Vector<RapportCentre>) request.getAttribute("rapport");
@@ -24,8 +24,8 @@
     <div class="stat"><span>Travaux</span><strong><%= nbTravaux %></strong></div>
     <div class="stat cyan"><span>Travaux terminés</span><strong><%= nbTermines %></strong></div>
     <div class="stat"><span>Travaux livrés</span><strong><%= nbLivres %></strong></div>
-    <div class="stat"><span>Total facturé</span><strong><%= Util.dt(facture) %></strong></div>
-    <div class="stat cyan"><span>Total encaissé</span><strong><%= Util.dt(encaisse) %></strong></div>
+    <div class="stat"><span>Total facturé</span><strong><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (facture)) %></strong></div>
+    <div class="stat cyan"><span>Total encaissé</span><strong><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (encaisse)) %></strong></div>
 </div>
 
 <div class="table-wrap">
@@ -36,14 +36,14 @@
         <tbody>
         <% for (RapportCentre r : rapport) { %>
         <tr>
-            <td><strong><%= Util.esc(r.getCentre().getNom()) %></strong></td>
-            <td><%= Util.esc(r.getCentre().getVille()) %></td>
+            <td><strong><%= ((r.getCentre().getNom()) == null ? "" : String.valueOf((r.getCentre().getNom())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></strong></td>
+            <td><%= ((r.getCentre().getVille()) == null ? "" : String.valueOf((r.getCentre().getVille())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></td>
             <td class="num"><%= r.getNbTravaux() %></td>
             <td class="num"><%= r.getNbTermines() %></td>
             <td class="num"><%= r.getNbLivres() %></td>
-            <td class="num"><%= Util.dt(r.getTotalFacture()) %></td>
-            <td class="num"><%= Util.dt(r.getTotalEncaisse()) %></td>
-            <td class="num"><%= Util.dt(r.getResteAEncaisser()) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (r.getTotalFacture())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (r.getTotalEncaisse())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (r.getResteAEncaisser())) %></td>
         </tr>
         <% } %>
         </tbody>

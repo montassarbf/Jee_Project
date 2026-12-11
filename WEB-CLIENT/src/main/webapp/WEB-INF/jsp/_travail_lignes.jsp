@@ -16,14 +16,14 @@
         <% for (LigneTravail l : tc.getLignesParPriorite()) { %>
         <tr>
             <td><%= l.getNumero() %></td>
-            <td><%= Util.esc(l.getDescription()) %></td>
+            <td><%= ((l.getDescription()) == null ? "" : String.valueOf((l.getDescription())).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")) %></td>
             <td><span class="badge <%= l.getPriorite() == Priorite.URGENTE ? "b-urgent" : "b-normal" %>"><%= l.getPriorite().getLabel() %></span></td>
             <td class="num"><%= l.getQuantite() %></td>
-            <td class="num"><%= Util.dt(l.getTarifUnitaire()) %></td>
-            <td class="num"><%= Util.dt(l.getTarifApplique()) %></td>
-            <td class="num"><%= Util.dt(l.getMontantTot()) %></td>
-            <td class="num"><%= Util.dt(l.getMontantPaye()) %></td>
-            <td><%= Util.badge(l.getStatut()) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (l.getTarifUnitaire())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (l.getTarifApplique())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (l.getMontantTot())) %></td>
+            <td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (l.getMontantPaye())) %></td>
+            <td><%= "<span class=\"badge " + ((l.getStatut()) == StatutTravail.EN_ATTENTE ? "b-attente" : ((l.getStatut()) == StatutTravail.EN_COURS ? "b-cours" : ((l.getStatut()) == StatutTravail.PARTIELLEMENT_PAYE ? "b-partiel" : ((l.getStatut()) == StatutTravail.ENTIEREMENT_PAYE ? "b-paye" : ((l.getStatut()) == StatutTravail.TERMINE ? "b-termine" : ((l.getStatut()) == StatutTravail.LIVRE ? "b-livre" : "b-annule")))))) + "\">" + (l.getStatut()).getLabel() + "</span>" %></td>
             <% if (agirLignes) { %>
             <td>
                 <% if (travail.estValide() && (l.getStatut() == StatutTravail.EN_ATTENTE || l.getStatut() == StatutTravail.PARTIELLEMENT_PAYE)) { %>
@@ -40,7 +40,7 @@
         <% } %>
         </tbody>
         <tfoot>
-        <tr><td colspan="6">Total</td><td class="num"><%= Util.dt(tc.getMontantTot()) %></td><td class="num"><%= Util.dt(tc.getMontantPaye()) %></td><td colspan="<%= agirLignes ? 2 : 1 %>"></td></tr>
+        <tr><td colspan="6">Total</td><td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (tc.getMontantTot())) %></td><td class="num"><%= String.format(java.util.Locale.FRANCE, "%.3f DT", (tc.getMontantPaye())) %></td><td colspan="<%= agirLignes ? 2 : 1 %>"></td></tr>
         </tfoot>
     </table>
 </div>

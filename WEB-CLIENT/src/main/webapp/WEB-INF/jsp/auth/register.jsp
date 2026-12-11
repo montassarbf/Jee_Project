@@ -1,7 +1,19 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%
-    String error = (String) session.getAttribute("error");
-    session.removeAttribute("error");
+    String error = request.getAttribute("error") == null ? null : request.getAttribute("error").toString();
+    String fullName = request.getAttribute("fullName") == null ? "" : request.getAttribute("fullName").toString();
+    String email = request.getAttribute("email") == null ? "" : request.getAttribute("email").toString();
+    String telephone = request.getAttribute("telephone") == null ? "" : request.getAttribute("telephone").toString();
+    if (error != null) {
+        error = error.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;").replace("'", "&#39;");
+    }
+    fullName = fullName.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\"", "&quot;").replace("'", "&#39;");
+    email = email.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\"", "&quot;").replace("'", "&#39;");
+    telephone = telephone.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\"", "&quot;").replace("'", "&#39;");
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -39,13 +51,16 @@
 
                 <form action="<%= request.getContextPath() %>/register" method="post" id="registerForm">
                     <div class="field">
-                        <input type="text" name="fullName" placeholder="Nom complet" required autocomplete="name">
+                        <input type="text" name="fullName" placeholder="Nom complet" required autocomplete="name" value="<%= fullName %>">
                     </div>
 
                     <div class="field">
-                        <input type="email" name="email" placeholder="Votre email" required autocomplete="email">
+                        <input type="email" name="email" placeholder="Votre email" required autocomplete="email" value="<%= email %>">
                     </div>
 
+                    <div class="field">
+                        <input type="tel" name="telephone" placeholder="Téléphone (8 chiffres)" required pattern="[0-9]{8}" maxlength="8" autocomplete="tel" value="<%= telephone %>">
+                    </div>
 
                     <div class="field">
                         <input type="password" name="password" id="password" placeholder="Mot de passe" required minlength="6" autocomplete="new-password">

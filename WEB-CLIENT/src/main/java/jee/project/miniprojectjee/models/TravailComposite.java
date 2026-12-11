@@ -60,6 +60,20 @@ public class TravailComposite extends Travail {
     protected void affecterPaiement(Paiement paiement) {
         if (paiement.getNumeroLigne() != 0) {
             getLigne(paiement.getNumeroLigne()).ajouterPaiement(paiement.getMontant());
+            return;
+        }
+        double restant = paiement.getMontant();
+        for (LigneTravail ligne : lignes) {
+            double solde = ligne.getSoldeRestant();
+            if (solde <= 0) {
+                continue;
+            }
+            double montantLigne = Math.min(restant, solde);
+            ligne.ajouterPaiement(montantLigne);
+            restant = arrondir(restant - montantLigne);
+            if (restant <= 0) {
+                break;
+            }
         }
     }
 
